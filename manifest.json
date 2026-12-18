@@ -1,0 +1,42 @@
+{
+	"manifest_version": 3,
+	"name": "Quiet Blocker",
+	"version": "1.2",
+	"description": "Simple ad blocker that hides ads without triggering 'please disable your ad blocker' walls.",
+	"permissions": [
+		"declarativeNetRequest",
+		"scripting",
+		"storage",
+		"activeTab"
+	],
+	"declarative_net_request": {
+		"rule_resources": [
+			{
+				"id": "ads",
+				"enabled": true,
+				"path": "rules.json"
+			}
+		]
+	},
+	"icons": {
+		"16": "icons/icon16.png",
+		"32": "icons/icon32.png",
+		"48": "icons/icon48.png",
+		"128": "icons/icon128.png"
+	},
+	"action": {
+		"default_title": "Quiet Blocker",
+		"default_icon": {
+			"16": "icons/icon16.png",
+			"32": "icons/icon32.png",
+			"48": "icons/icon48.png"
+		},
+		"default_popup": "popup.html"
+	},
+	"host_permissions": [
+		"<all_urls>"
+	],
+	"background": {
+		"service_worker": "background.js"
+	}
+}
