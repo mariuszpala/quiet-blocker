@@ -70,7 +70,10 @@ Store listing texts, permission justifications and the privacy answers are in
 ## Privacy
 
 Quiet Blocker collects no data. Its only network request is the hourly download of the public
-CERT Polska list. See [PRIVACY.md](PRIVACY.md).
+CERT Polska list.
+
+Privacy policy (English and Polish):
+https://github.com/mariuszpala/quiet-blocker/blob/main/PRIVACY.md
 
 ## License
 
