@@ -19,3 +19,34 @@ aside[aria-label="Reklama"],
 div[role="article"]:has([id$="-promoted"]) {
 	display: none !important;
 }
+
+/* Cookie consent pop-ups of common consent tools. cookies.js then clicks "Reject" where it can. */
+#onetrust-consent-sdk,
+#CybotCookiebotDialog,
+#CybotCookiebotDialogBodyUnderlay,
+#didomi-host,
+#usercentrics-root,
+.fc-consent-root,
+.qc-cmp2-container,
+#cmpbox,
+#cmpbox2,
+#iubenda-cs-banner,
+.cky-consent-container,
+.cky-overlay,
+#cmplz-cookiebanner-container,
+#cookie-law-info-bar,
+.cc-window.cc-banner,
+.cc-window.cc-floating,
+[id^="sp_message_container_"] {
+	display: none !important;
+}
+
+/* Give scrolling back to pages that lock it while a (now hidden) pop-up is open. */
+html.qb-cookie-unlock,
+html.qb-cookie-unlock body,
+html.sp-message-open,
+html.sp-message-open body,
+body.didomi-popup-open,
+body.CybotCookiebotDialogActive {
+	overflow: auto !important;
+}

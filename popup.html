@@ -10,6 +10,8 @@
 		button.off { background: #d93025; }
 		button:disabled { background: #bbb; cursor: default; }
 		#note { margin-top: 10px; font-size: 12px; color: #888; }
+		#cert { margin-top: 12px; padding-top: 10px; border-top: 1px solid #eee; font-size: 12px; color: #666; }
+		#cert.error { color: #d93025; }
 	</style>
 </head>
 <body>
@@ -17,6 +19,7 @@
 	<div id="host"></div>
 	<button id="toggle" disabled>…</button>
 	<div id="note"></div>
+	<div id="cert"></div>
 	<script src="popup.js"></script>
 </body>
 </html>

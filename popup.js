@@ -10,6 +10,27 @@ function render(host, isDisabled) {
 	note.textContent = isDisabled ? "Blocking is OFF for this site." : "Blocking is ON for this site.";
 }
 
+function ago(ms) {
+	const min = Math.round((Date.now() - ms) / 60000);
+	if (min < 1) return "just now";
+	if (min < 60) return `${min} min ago`;
+	const h = Math.round(min / 60);
+	return h < 48 ? `${h} h ago` : `${Math.round(h / 24)} days ago`;
+}
+
+(async () => {
+	const certEl = document.getElementById("cert");
+	const { cert } = await chrome.storage.local.get("cert");
+	if (!cert?.count) {
+		certEl.textContent = cert?.error ? `Scam site list could not be downloaded: ${cert.error}` : "Scam site list: downloading…";
+		certEl.className = cert?.error ? "error" : "";
+	} else {
+		const stale = cert.error && Date.now() - cert.updated > 24 * 3600 * 1000;
+		certEl.textContent = `Scam sites blocked (CERT Polska): ${cert.count.toLocaleString()} · updated ${ago(cert.updated)}`;
+		certEl.className = stale ? "error" : "";
+	}
+})();
+
 (async () => {
 	const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
 	let host = "";
