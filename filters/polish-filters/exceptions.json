@@ -1,0 +1,10 @@
+{
+	"generichide": [
+		"*://*.o2.pl/*",
+		"*://*.open.fm/*",
+		"*://*.www.dobreprogramy.pl/*"
+	],
+	"elemhide": [
+		"*://*.kobieta.wp.pl/*"
+	]
+}

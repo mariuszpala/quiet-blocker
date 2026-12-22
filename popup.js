@@ -2,8 +2,13 @@ const hostEl = document.getElementById("host");
 const button = document.getElementById("toggle");
 const note = document.getElementById("note");
 
-function render(host, isDisabled) {
-	hostEl.textContent = host;
+// "Disable on this site" also covers subdomains: the entries that turn blocking off for this host.
+const covering = (disabled, host) => disabled.filter((d) => host === d || host.endsWith(`.${d}`));
+
+function render(host, disabled) {
+	const entries = covering(disabled, host);
+	const isDisabled = entries.length > 0;
+	hostEl.textContent = isDisabled ? entries[0] : host;
 	button.disabled = false;
 	button.className = isDisabled ? "off" : "";
 	button.textContent = t(isDisabled ? "popupEnable" : "popupDisable");
@@ -43,15 +48,16 @@ document.getElementById("report").addEventListener("click", () => chrome.tabs.cr
 	}
 
 	const { disabled = [] } = await chrome.storage.local.get("disabled");
-	render(host, disabled.includes(host));
+	render(host, disabled);
 
 	button.addEventListener("click", async () => {
 		button.disabled = true;
 		const { disabled: current = [] } = await chrome.storage.local.get("disabled");
-		const next = current.includes(host) ? current.filter((h) => h !== host) : [...current, host];
+		const entries = covering(current, host);
+		const next = entries.length ? current.filter((d) => !entries.includes(d)) : [...current, host];
 		await chrome.storage.local.set({ disabled: next });
 		await chrome.runtime.sendMessage("sync");
-		render(host, next.includes(host));
+		render(host, next);
 		chrome.tabs.reload(tab.id);
 	});
 })();

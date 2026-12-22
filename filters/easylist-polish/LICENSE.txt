@@ -1,4 +1,4 @@
-EasyList Polish, version 202612220812
+EasyList Polish, version 202612221002
 
 Source: https://easylist-downloads.adblockplus.org/easylistpolish.txt
 Authors: The EasyList authors (https://easylist.to/)

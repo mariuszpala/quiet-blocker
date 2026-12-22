@@ -1,4 +1,4 @@
-/* EasyList 202612220802, converted by scripts/build-filters.mjs. Source and license: LICENSE.txt in this folder. */
+/* EasyList 202612220957, converted by scripts/build-filters.mjs. Source and license: LICENSE.txt in this folder. */
 #AC_ad{display:none!important}
 #AD_160{display:none!important}
 #AD_300{display:none!important}
@@ -826,7 +826,6 @@
 #ad_container_side{display:none!important}
 #ad_container_sidebar{display:none!important}
 #ad_container_top{display:none!important}
-#ad_content{display:none!important}
 #ad_content_1{display:none!important}
 #ad_content_2{display:none!important}
 #ad_content_3{display:none!important}
@@ -3789,7 +3788,6 @@
 #tileAds{display:none!important}
 #tmInfiniteAd{display:none!important}
 #toaster_ad{display:none!important}
-#top-ad{display:none!important}
 #top-ad-area{display:none!important}
 #top-ad-banner{display:none!important}
 #top-ad-container{display:none!important}
@@ -5052,7 +5050,6 @@
 .ad-medium-widget{display:none!important}
 .ad-medrect{display:none!important}
 .ad-megaboard{display:none!important}
-.ad-message{display:none!important}
 .ad-messaging{display:none!important}
 .ad-microsites{display:none!important}
 .ad-midleader{display:none!important}
@@ -5316,7 +5313,6 @@
 .ad-slot-top{display:none!important}
 .ad-slot-top-728{display:none!important}
 .ad-slot-widget{display:none!important}
-.ad-slot-wrapper{display:none!important}
 .ad-slot__ad--top{display:none!important}
 .ad-slot__content{display:none!important}
 .ad-slot__label{display:none!important}
@@ -8160,7 +8156,6 @@
 .advertisingTop{display:none!important}
 .advertising_300x250{display:none!important}
 .advertising_banner{display:none!important}
-.advertising_block{display:none!important}
 .advertising_bottom_box{display:none!important}
 .advertising_box_bg{display:none!important}
 .advertising_header_1{display:none!important}
@@ -8639,7 +8634,6 @@
 .bg-ads-space{display:none!important}
 .bg-grey-ad{display:none!important}
 .bgAdBlue{display:none!important}
-.bg_ad{display:none!important}
 .bg_ads{display:none!important}
 .bgcolor_ad{display:none!important}
 .bgr-ad-leaderboard{display:none!important}
@@ -9331,7 +9325,6 @@
 .dikr-responsive-ads-slot{display:none!important}
 .discourse-adplugin{display:none!important}
 .discourse-google-dfp{display:none!important}
-.display-ad-block{display:none!important}
 .display-adhorizontal{display:none!important}
 .display-ads-block{display:none!important}
 .display-advertisement{display:none!important}
@@ -12386,7 +12379,6 @@
 .widget-adv{display:none!important}
 .widget-advads-ad-widget{display:none!important}
 .widget-advert-970{display:none!important}
-.widget-advertisement{display:none!important}
 .widget-dfp{display:none!important}
 .widget-sponsor{display:none!important}
 .widget-sponsor--container{display:none!important}
@@ -12742,7 +12734,6 @@ a[href^="https://postback1win.com/"]{display:none!important}
 a[href^="https://prf.hn/click/"][href*="/adref:"] > img{display:none!important}
 a[href^="https://prf.hn/click/"][href*="/camref:"] > img{display:none!important}
 a[href^="https://prf.hn/click/"][href*="/creativeref:"] > img{display:none!important}
-a[href^="https://pubads.g.doubleclick.net/"]{display:none!important}
 a[href^="https://quotationfirearmrevision.com/"]{display:none!important}
 a[href^="https://random-affiliate.atimaze.com/"]{display:none!important}
 a[href^="https://rixofa.com/"]{display:none!important}

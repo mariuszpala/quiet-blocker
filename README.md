@@ -27,6 +27,7 @@ For development (Chrome, Edge, Brave):
 - **Staying quiet:** the converter drops the rules anti-adblock scripts test for: generic URL
   patterns such as `/ads.js` and hiding rules for bait classes such as `.adsbox`. On the
   "stealth" sites (tvn24.pl, tvn.pl, player.pl) nothing is blocked and generic hiding is off.
+  Sites the lists exempt from hiding (`filters/*/exceptions.json`) are exempt here too.
 - The toolbar icon shows how many requests were blocked on the current page.
 
 ### Cookie pop-ups
@@ -36,7 +37,8 @@ For development (Chrome, Edge, Brave):
   Cookiebot, Didomi, Usercentrics, Google, Quantcast, Sourcepoint, consentmanager, iubenda,
   CookieYes, Complianz, Ringier Axel Springer (Onet) and Interia, in two steps where the first
   screen has no reject button. For other pop-ups it looks for buttons such as "Odrzuć
-  wszystkie" or "Reject all", only inside elements named after cookies, consent, GDPR or RODO.
+  wszystkie" or "Reject all", only inside elements named after cookies, consent, GDPR or RODO
+  whose text mentions cookies.
   It never clicks "Accept".
 - Sites that answer "Reject" with "pay or accept" (wp.pl) are left alone.
 

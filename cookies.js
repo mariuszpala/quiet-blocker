@@ -48,6 +48,12 @@
 		'[aria-label*="cookie" i]',
 	].join(",");
 
+	// Too ambiguous for unknown pop-ups: login, signing and permission screens use these words too.
+	const KNOWN_ONLY_TEXT = /^(decline|deny|refuse|disagree|i disagree|odmów|odmawiam)$/i;
+
+	// An unknown pop-up must also talk about cookies: "consent" alone can be an "App X wants access" screen.
+	const COOKIE_TEXT = /cookie|ciastecz/i;
+
 	const REJECT_TEXT = new RegExp(
 		"^(" +
 			[
@@ -132,9 +138,11 @@
 		return true;
 	}
 
-	function byText(scope) {
+	function byText(scope, known) {
 		for (const el of scope.querySelectorAll(BUTTONS)) {
-			if (REJECT_TEXT.test(label(el)) && click(el)) return true;
+			const text = label(el);
+			if (!known && KNOWN_ONLY_TEXT.test(text)) continue;
+			if (REJECT_TEXT.test(text) && click(el)) return true;
 		}
 		return false;
 	}
@@ -166,7 +174,7 @@
 			for (const selector of cmp.reject) {
 				if (click(scope.querySelector(selector))) return;
 			}
-			if (byText(scope)) return;
+			if (byText(scope, true)) return;
 		}
 
 		// Known pop-ups are hidden by hide.css; give the page its scrolling back.
@@ -179,7 +187,7 @@
 			if (root === document.documentElement || root === document.body || !visible(root)) continue;
 			if (scanned.some((outer) => outer.contains(root))) continue;
 			scanned.push(root);
-			if (byText(root)) return;
+			if (COOKIE_TEXT.test(root.innerText) && byText(root, false)) return;
 		}
 	}
 

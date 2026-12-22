@@ -1,4 +1,4 @@
-EasyList, version 202612220802
+EasyList, version 202612220957
 
 Source: https://easylist.to/easylist/easylist.txt
 Authors: The EasyList authors (https://easylist.to/)

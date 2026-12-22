@@ -37,8 +37,62 @@ async function getDisabled() {
 	return disabled;
 }
 
+// Runs tasks that change rules or scripts one at a time: overlapping runs would register the same script twice.
+let queue = Promise.resolve();
+function serial(task) {
+	const result = queue.then(task);
+	queue = result.catch(() => {});
+	return result;
+}
+
+// Match pattern for a host and its subdomains. IPv6 addresses have none, and "*.[::1]" is an invalid pattern.
+function hostPattern(host) {
+	return host.startsWith("[") ? `*://${host}/*` : `*://*.${host}/*`;
+}
+
+// Does the URL match a pattern made by hostPattern() or listed in filters/*/exceptions.json?
+function matches(url, pattern) {
+	const [, sub, host, path] = pattern.match(/^\*:\/\/(\*\.)?([^/]+)(\/.*)$/);
+	if (url.hostname !== host && !(sub && url.hostname.endsWith(`.${host}`))) return false;
+	const glob = path.split("*").map((s) => s.replace(/[.+?^${}()|[\]\\]/g, "\\$&")).join(".*");
+	return new RegExp(`^${glob}$`).test(url.pathname + url.search);
+}
+
+// Pages where the lists say not to hide anything ("elemhide") or not to use generic rules ("generichide").
+async function hidingExceptions(ids) {
+	const lists = await Promise.all(ids.map((id) => loadJson(`filters/${id}/exceptions.json`)));
+	const elemhide = lists.flatMap((l) => l.elemhide);
+	return { elemhide, generic: [...elemhide, ...lists.flatMap((l) => l.generichide)] };
+}
+
+// The style sheets and scripts the settings ask for, and the pages each one skips.
+async function contentScripts(settings) {
+	const scripts = [];
+	if (settings.ads) {
+		scripts.push({ id: "ads", css: ["ads.css"], skip: [] });
+		// Generic hiding from the lists is skipped on stealth sites and on the lists' own exceptions:
+		// their anti-adblock checks would notice it.
+		scripts.push({
+			id: "ads-lists",
+			css: LISTS.ads.map((id) => `filters/${id}/generic.css`),
+			skip: [...STEALTH.map(hostPattern), ...(await hidingExceptions(LISTS.ads)).generic],
+		});
+	}
+	if (settings.cookies) {
+		scripts.push({
+			id: "cookies",
+			css: ["cookies.css", ...LISTS.cookies.map((id) => `filters/${id}/generic.css`)],
+			js: ["cookies.js"],
+			skip: [],
+		});
+	}
+	return scripts;
+}
+
 // Applies the settings and the "Disable on this site" list to rules and content scripts.
-async function sync() {
+const sync = () => serial(applySettings);
+
+async function applySettings() {
 	const settings = await getSettings();
 	const disabled = (await getDisabled()).slice(0, MAX_DISABLED);
 
@@ -59,40 +113,20 @@ async function sync() {
 		disableRulesetIds: [...(settings.ads ? [] : adsRulesets), ...(settings.cookies ? [] : cookieRulesets)],
 	});
 
-	// Content scripts: unregister ours, then register what the settings ask for.
+	// Registered scripts run in top frames only. Frames are handled by injectFrame(), because whether to
+	// touch a frame depends on the site it is embedded in, which exclude patterns cannot express.
+	const excluded = disabled.map(hostPattern);
+	const base = { matches: ["<all_urls>"], runAt: "document_start", persistAcrossSessions: true };
+	const scripts = (await contentScripts(settings)).map(({ skip, ...script }) => ({
+		...base,
+		...script,
+		excludeMatches: [...excluded, ...skip],
+	}));
+	if (scripts.length) {
+		scripts.push({ ...base, id: "cosmetic", js: ["cosmetic.js"], allFrames: true, excludeMatches: excluded });
+	}
 	const registered = await chrome.scripting.getRegisteredContentScripts();
 	if (registered.length) await chrome.scripting.unregisterContentScripts({ ids: registered.map((s) => s.id) });
-
-	const excluded = disabled.map((host) => `*://*.${host}/*`);
-	const base = { matches: ["<all_urls>"], runAt: "document_start", allFrames: true, persistAcrossSessions: true };
-	const scripts = [];
-	const withExcludes = (script, extra = []) => {
-		const all = [...excluded, ...extra];
-		return all.length ? { ...script, excludeMatches: all } : script;
-	};
-	if (settings.ads) {
-		scripts.push(withExcludes({ ...base, id: "ads", css: ["ads.css"] }));
-		// Generic hiding from the lists is skipped on stealth sites: their anti-adblock checks would notice it.
-		scripts.push(
-			withExcludes(
-				{ ...base, id: "ads-lists", css: LISTS.ads.map((id) => `filters/${id}/generic.css`) },
-				STEALTH.map((host) => `*://*.${host}/*`),
-			),
-		);
-	}
-	if (settings.cookies) {
-		scripts.push(
-			withExcludes({
-				...base,
-				id: "cookies",
-				css: ["cookies.css", ...LISTS.cookies.map((id) => `filters/${id}/generic.css`)],
-				js: ["cookies.js"],
-			}),
-		);
-	}
-	if (settings.ads || settings.cookies) {
-		scripts.push(withExcludes({ ...base, id: "cosmetic", js: ["cosmetic.js"] }));
-	}
 	if (scripts.length) await chrome.scripting.registerContentScripts(scripts);
 
 	await chrome.declarativeNetRequest.setExtensionActionOptions({ displayActionCountAsBadgeText: settings.badge });
@@ -107,52 +141,60 @@ async function sync() {
 	}
 }
 
-// --- Site-specific hiding rules -------------------------------------------------
-// cosmetic.js asks for the rules of the page it runs in; they are injected with insertCSS,
-// which the page cannot see or remove.
+// --- Hiding rules injected per page ----------------------------------------------
+// cosmetic.js asks for the site-specific rules of the page it runs in; they are injected with insertCSS,
+// which the page cannot see or remove. Frames also get their generic rules and cookies.js this way.
 
-const siteMaps = new Map();
+const jsonFiles = new Map();
 
-async function loadSiteMap(id) {
-	if (!siteMaps.has(id)) {
-		siteMaps.set(
-			id,
-			fetch(chrome.runtime.getURL(`filters/${id}/sites.json`)).then((r) => r.json()),
-		);
-	}
-	return siteMaps.get(id);
+function loadJson(path) {
+	if (!jsonFiles.has(path)) jsonFiles.set(path, fetch(chrome.runtime.getURL(path)).then((r) => r.json()));
+	return jsonFiles.get(path);
 }
 
-async function siteCss(hostname) {
-	const settings = await getSettings();
-	const ids = [...(settings.ads ? LISTS.ads : []), ...(settings.cookies ? LISTS.cookies : [])];
-	const parts = hostname.replace(/^www\./, "").split(".");
-	const hosts = [hostname];
+async function siteCss(url, settings) {
+	const ids = [];
+	if (settings.ads) {
+		const { elemhide } = await hidingExceptions(LISTS.ads);
+		if (!elemhide.some((p) => matches(url, p))) ids.push(...LISTS.ads);
+	}
+	if (settings.cookies) ids.push(...LISTS.cookies);
+	const parts = url.hostname.replace(/^www\./, "").split(".");
+	const hosts = [url.hostname];
 	for (let i = 0; i < parts.length - 1; i++) hosts.push(parts.slice(i).join("."));
 	const css = [];
 	for (const id of ids) {
-		const map = await loadSiteMap(id);
+		const map = await loadJson(`filters/${id}/sites.json`);
 		for (const host of new Set(hosts)) if (map[host]) css.push(map[host]);
 	}
 	return css.join("\n");
 }
 
-async function injectSiteCss(sender) {
-	if (!sender.tab || !sender.url) return;
-	let hostname;
-	try {
-		hostname = new URL(sender.url).hostname;
-	} catch (e) {
-		return;
+// Gives a frame the style sheets and scripts that top frames get by registration.
+async function injectFrame(target, url, settings) {
+	for (const { css, js, skip } of await contentScripts(settings)) {
+		if (skip.some((p) => matches(url, p))) continue;
+		await chrome.scripting.insertCSS({ target, files: css });
+		if (js) await chrome.scripting.executeScript({ target, files: js });
 	}
-	if (!hostname) return;
-	const css = await siteCss(hostname);
-	if (!css) return;
-	await chrome.scripting.insertCSS({
-		target: { tabId: sender.tab.id, frameIds: [sender.frameId] },
-		css,
-		origin: "USER",
-	});
+}
+
+async function injectPage(sender) {
+	if (!sender.tab || !sender.url) return;
+	const url = new URL(sender.url);
+	if (!url.hostname) return;
+	const settings = await getSettings();
+	const target = { tabId: sender.tab.id, frameIds: [sender.frameId] };
+	const tasks = [];
+	if (sender.frameId !== 0) {
+		// "Disable on this site" covers everything embedded in that site.
+		const top = URL.canParse(sender.tab.url) ? new URL(sender.tab.url) : null;
+		if (top && (await getDisabled()).some((host) => matches(top, hostPattern(host)))) return;
+		tasks.push(injectFrame(target, url, settings));
+	}
+	const css = await siteCss(url, settings);
+	if (css) tasks.push(chrome.scripting.insertCSS({ target, css, origin: "USER" }));
+	await Promise.all(tasks);
 }
 
 // --- CERT Polska warning list -------------------------------------------------
@@ -193,14 +235,20 @@ async function refreshCert() {
 			});
 		}
 
-		await chrome.declarativeNetRequest.updateDynamicRules({
-			removeRuleIds: range(CERT_RULE_BASE, CERT_MAX_RULES),
-			addRules: rules,
+		await serial(async () => {
+			if (!(await getSettings()).scam) return; // turned off during the download
+			await chrome.declarativeNetRequest.updateDynamicRules({
+				removeRuleIds: range(CERT_RULE_BASE, CERT_MAX_RULES),
+				addRules: rules,
+			});
+			await chrome.storage.local.set({ cert: { count: domains.length, updated: Date.now(), error: null } });
 		});
-		await chrome.storage.local.set({ cert: { count: domains.length, updated: Date.now(), error: null } });
 	} catch (e) {
-		const { cert = {} } = await chrome.storage.local.get("cert");
-		await chrome.storage.local.set({ cert: { ...cert, error: String(e.message || e), failed: Date.now() } });
+		await serial(async () => {
+			if (!(await getSettings()).scam) return;
+			const { cert = {} } = await chrome.storage.local.get("cert");
+			await chrome.storage.local.set({ cert: { ...cert, error: String(e.message || e), failed: Date.now() } });
+		});
 	}
 }
 
@@ -230,7 +278,8 @@ async function allowHost(host) {
 // --- Events ---------------------------------------------------------------------
 
 async function start() {
-	await sync();
+	// A failed sync must not stop the scam list from loading.
+	await sync().catch((e) => console.error("sync failed:", e));
 	await refreshCert();
 }
 
@@ -245,7 +294,7 @@ chrome.runtime.onMessage.addListener((msg, sender, reply) => {
 	let task;
 	if (msg === "sync") task = sync();
 	else if (msg?.type === "settings") task = sync().then(refreshCert);
-	else if (msg?.type === "cosmetic") task = injectSiteCss(sender);
+	else if (msg?.type === "cosmetic") task = injectPage(sender);
 	else if (msg?.type === "cert-allow") task = allowHost(msg.host);
 	else if (msg?.type === "cert-refresh") task = refreshCert();
 	else return;

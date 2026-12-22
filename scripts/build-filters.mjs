@@ -2,6 +2,7 @@
 //   filters/<id>/rules.json   static declarativeNetRequest ruleset (network blocking)
 //   filters/<id>/generic.css  element hiding that applies on every site
 //   filters/<id>/sites.json   element hiding for specific sites (hostname -> CSS)
+//   filters/<id>/exceptions.json  pages where the list says not to hide anything (Chrome match patterns)
 //   filters/<id>/LICENSE.txt  where the list comes from and its license
 // Each list keeps its own files because their licenses differ (see LICENSES below).
 //
@@ -68,6 +69,31 @@ const DOMAIN = /^[a-z0-9-]+(\.[a-z0-9-]+)+$/;
 const ASCII = /^[\x21-\x7e]+$/;
 const CHUNK = 5000; // domains per grouped rule
 
+// "@@||example.com^$generichide" and "$elemhide" name pages where hiding breaks something or sets off an
+// anti-adblock wall. Returns undefined for other lines, or { kind, patterns } with Chrome match patterns.
+// patterns is empty for the few that a match pattern cannot express (IP prefixes, "www.google.*").
+function parseHideException(line) {
+	const m = line.match(/^@@(.*)\$([^$]*)$/);
+	if (!m) return;
+	const options = m[2].split(",");
+	const has = (...names) => options.some((o) => names.includes(o));
+	const kind = has("elemhide", "ehide") ? "elemhide" : has("generichide", "ghide") ? "generichide" : null;
+	if (!kind) return;
+	const domains = options.find((o) => o.startsWith("domain="));
+	if (domains) {
+		const names = domains.slice("domain=".length).split("|");
+		const usable = !m[1] && names.every((d) => DOMAIN.test(d));
+		return { kind, patterns: usable ? names.map((d) => `*://*.${d}/*`) : [] };
+	}
+	const url = m[1].match(/^(\|\||:\/\/)([a-z0-9.-]+)(\^|\/.*)?$/);
+	if (!url) return { kind, patterns: [] };
+	const [, anchor, host, rest = ""] = url;
+	const complete = anchor === "||" ? DOMAIN.test(host) && rest : host === "localhost" || /^\d+(\.\d+){3}$/.test(host);
+	if (!complete) return { kind, patterns: [] };
+	const path = rest.startsWith("/") ? rest.replace(/\*?$/, "*") : "/*";
+	return { kind, patterns: [`*://${anchor === "||" ? "*." : ""}${host}${path}`] };
+}
+
 function parseNetwork(line) {
 	let allow = false;
 	if (line.startsWith("@@")) {
@@ -110,7 +136,8 @@ function parseNetwork(line) {
 		}
 	}
 	if (types.length) cond.resourceTypes = types;
-	if (excludedTypes.length) cond.excludedResourceTypes = excludedTypes;
+	// Chrome leaves page navigation alone only when no types are given at all, so exclude it here explicitly.
+	else if (excludedTypes.length) cond.excludedResourceTypes = ["main_frame", ...excludedTypes];
 
 	// Quiet rule: a block rule must name a host or be limited to specific sites.
 	if (!allow && !pattern.startsWith("||") && !cond.initiatorDomains) return null;
@@ -126,7 +153,7 @@ function addCosmetic(line, generic, sites, exceptions) {
 	const selector = line.slice(at + sep.length).trim();
 	if (!selector || PROCEDURAL.test(selector) || !/^[\x20-\x7e]+$/.test(selector)) return;
 	if (sep === "#@#") {
-		exceptions.add(selector);
+		exceptions.push({ selector, domains: domains.split(",").filter((d) => DOMAIN.test(d)) });
 		return;
 	}
 	if (!domains) {
@@ -141,10 +168,25 @@ function addCosmetic(line, generic, sites, exceptions) {
 	}
 }
 
-async function buildList(list) {
+// Applies the "#@#" exceptions of all lists to every list: EasyList's rules are exempted by the Polish lists too.
+// To keep it simple (and quiet) a rule with an exception is dropped, not limited to the other sites.
+function applyExceptions(parsed) {
+	const related = (a, b) => a === b || a.endsWith(`.${b}`) || b.endsWith(`.${a}`);
+	for (const { selector, domains } of parsed.flatMap((p) => p.exceptions)) {
+		for (const { generic, sites } of parsed) {
+			generic.delete(selector);
+			for (const [site, selectors] of sites) {
+				if (selectors.has(selector) && domains.some((d) => related(d, site))) selectors.delete(selector);
+			}
+		}
+	}
+}
+
+async function parseList(list) {
 	const generic = new Set();
 	const sites = new Map();
-	const exceptions = new Set();
+	const exceptions = [];
+	const noHiding = { generichide: new Set(), elemhide: new Set() };
 	const blockDomains = new Set();
 	const blockDomains3p = new Set();
 	const rules = [];
@@ -163,6 +205,12 @@ async function buildList(list) {
 			addCosmetic(line, generic, sites, exceptions);
 			continue;
 		}
+		const hide = parseHideException(line);
+		if (hide) {
+			for (const p of hide.patterns) noHiding[hide.kind].add(p);
+			if (!hide.patterns.length) console.log(`  not convertible: ${line}`);
+			continue;
+		}
 		stats.network++;
 		let m;
 		if ((m = line.match(/^\|\|([a-z0-9.-]+)\^$/)) && DOMAIN.test(m[1])) {
@@ -178,6 +226,10 @@ async function buildList(list) {
 		else stats.skipped++;
 	}
 
+	return { list, version, generic, sites, exceptions, noHiding, blockDomains, blockDomains3p, rules, stats };
+}
+
+function writeList({ list, version, generic, sites, noHiding, blockDomains, blockDomains3p, rules, stats }) {
 	// --- Network ruleset ---
 	const out = [];
 	const add = (action, priority, condition) => out.push({ id: out.length + 1, priority, action: { type: action }, condition });
@@ -199,10 +251,9 @@ async function buildList(list) {
 	}
 
 	// --- Cosmetic ---
-	for (const sel of exceptions) generic.delete(sel); // a site exception to a generic rule: drop the rule, keep it simple
 	const css = (selectors) => [...selectors].map((sel) => `${sel}{display:none!important}`).join("\n");
 	const siteMap = {};
-	for (const [domain, selectors] of [...sites.entries()].sort()) siteMap[domain] = css(selectors);
+	for (const [domain, selectors] of [...sites.entries()].sort()) if (selectors.size) siteMap[domain] = css(selectors);
 
 	const dir = join(OUT, list.id);
 	mkdirSync(dir, { recursive: true });
@@ -210,18 +261,22 @@ async function buildList(list) {
 	writeFileSync(join(dir, "rules.json"), JSON.stringify(out) + "\n");
 	writeFileSync(join(dir, "generic.css"), header + css(generic) + "\n");
 	writeFileSync(join(dir, "sites.json"), JSON.stringify(siteMap) + "\n");
+	const pages = { generichide: [...noHiding.generichide].sort(), elemhide: [...noHiding.elemhide].sort() };
+	writeFileSync(join(dir, "exceptions.json"), JSON.stringify(pages, null, "\t") + "\n");
 	writeFileSync(join(dir, "LICENSE.txt"), `${list.name}, version ${version}\n\n${list.license.replace("{url}", list.url)}\n`);
 
 	console.log(
 		`${list.name} ${version}: ${out.length} network rules (${blockDomains.size + blockDomains3p.size} grouped domains + ${rules.length} single; ${stats.skipped} of ${stats.network} skipped), ` +
-			`${generic.size} generic hiding rules, hiding rules for ${sites.size} sites`,
+			`${generic.size} generic hiding rules, hiding rules for ${Object.keys(siteMap).length} sites`,
 	);
 	return { id: list.id, feature: list.feature, name: list.name, version, url: list.url, rules: out.length };
 }
 
 async function main() {
-	const built = [];
-	for (const list of LISTS) built.push(await buildList(list));
+	const parsed = [];
+	for (const list of LISTS) parsed.push(await parseList(list));
+	applyExceptions(parsed);
+	const built = parsed.map(writeList);
 	writeFileSync(join(OUT, "lists.json"), JSON.stringify({ built: new Date().toISOString().slice(0, 10), lists: built }, null, "\t") + "\n");
 	const total = built.reduce((n, l) => n + l.rules, 0);
 	console.log(`total static rules: ${total}`);

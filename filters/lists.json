@@ -5,15 +5,15 @@
 			"id": "easylist",
 			"feature": "ads",
 			"name": "EasyList",
-			"version": "202612220802",
+			"version": "202612220957",
 			"url": "https://easylist.to/easylist/easylist.txt",
-			"rules": 2588
+			"rules": 2589
 		},
 		{
 			"id": "easylist-polish",
 			"feature": "ads",
 			"name": "EasyList Polish",
-			"version": "202612220812",
+			"version": "202612221002",
 			"url": "https://easylist-downloads.adblockplus.org/easylistpolish.txt",
 			"rules": 678
 		},

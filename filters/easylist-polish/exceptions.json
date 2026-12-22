@@ -1,0 +1,6 @@
+{
+	"generichide": [
+		"*://*.szbk.pl/*"
+	],
+	"elemhide": []
+}
