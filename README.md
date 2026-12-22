@@ -9,7 +9,9 @@ oszukańczymi stronami z listy CERT Polska.*
 
 ## Install
 
-From the Chrome Web Store, or for development (Chrome, Edge, Brave):
+Install from the [Chrome Web Store](https://chromewebstore.google.com/detail/quiet-blocker/ijhjmnmiobjhclnfhiicedediinfljie).
+
+For development (Chrome, Edge, Brave):
 1. Open `chrome://extensions` and turn on **Developer mode**.
 2. Click **Load unpacked** and select this folder. (Chrome refuses folders that contain
    a `_metadata/` folder; delete it if you unpacked a store copy here.)

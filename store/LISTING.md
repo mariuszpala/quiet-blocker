@@ -29,7 +29,7 @@ ADS, QUIETLY
 
 COOKIE POP-UPS, REJECTED
 • Clicks "Reject" or "Only necessary" in consent pop-ups. It never clicks "Accept".
-• Works with OneTrust, Cookiebot, Didomi, Usercentrics, Google, Quantcast and other consent tools, and with Onet, Interia, Gazeta and thousands of other Polish sites (Polskie Filtry RODO-Ciasteczkowe).
+• Works with the most common consent tools and with thousands of Polish sites (Polskie Filtry RODO-Ciasteczkowe list).
 • Gives the page its scrolling back.
 • Sites that answer "Reject" with "pay or accept" are left for you to decide.
 
@@ -68,7 +68,7 @@ REKLAMY, PO CICHU
 
 OKIENKA COOKIES, ODRZUCONE
 • Klika „Odrzuć” lub „Tylko niezbędne” w okienkach zgód. Nigdy nie klika „Akceptuj”.
-• Działa z OneTrust, Cookiebot, Didomi, Usercentrics, Google, Quantcast i innymi systemami zgód, a także z Onetem, Interią, Gazetą i tysiącami innych polskich stron (Polskie Filtry RODO-Ciasteczkowe).
+• Działa z najpopularniejszymi systemami zgód i z tysiącami polskich stron (lista Polskie Filtry RODO-Ciasteczkowe).
 • Przywraca przewijanie strony.
 • Strony, które po „Odrzuć” proponują „zapłać albo zaakceptuj”, zostawia Twojej decyzji.
 
