@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Quiet Blocker store screenshots</title>
+<!--
+	Chrome Web Store screenshots, 1280×800, in English and Polish. Open with ?s=1 … ?s=5 (or ?s=promo for the
+	440×280 tile) and &lang=en|pl to see one; render.mjs captures all of them into store/screenshots/<lang>/.
+	The popup and warning page below copy the extension's real UI (popup.html, warning.html).
+-->
+<style>
+	:root {
+		--blue: #1877f2;
+		--blue-deep: #0b5bd3;
+		--ink: #0f172a;
+		--muted: #5b6478;
+		--red: #d93025;
+		--warn: #a50e0e;
+		--line: #e6e9f0;
+	}
+	* { box-sizing: border-box; }
+	html, body { margin: 0; }
+	body { font-family: -apple-system, "SF Pro Display", "Segoe UI", system-ui, sans-serif; color: var(--ink); -webkit-font-smoothing: antialiased; }
+
+	.slide {
+		width: 1280px; height: 800px; position: relative; overflow: hidden;
+		background: linear-gradient(180deg, #f9fbff 0%, #f1f5fc 100%);
+		display: none;
+	}
+	.slide.on { display: block; }
+	.slide::before { /* thin brand bar at the top */
+		content: ""; position: absolute; inset: 0 0 auto 0; height: 4px;
+		background: linear-gradient(90deg, var(--blue), #6aa8ff 60%, var(--red));
+	}
+	.glow { position: absolute; border-radius: 50%; filter: blur(60px); opacity: 0.55; pointer-events: none; }
+
+	/* Text */
+	.pill {
+		display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px; border-radius: 999px;
+		background: #e8f1ff; color: var(--blue-deep); font-size: 13px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;
+	}
+	.pill.red { background: #fdecea; color: var(--warn); }
+	h1 { margin: 20px 0 18px; font-size: 64px; line-height: 1.04; letter-spacing: -0.035em; font-weight: 800; }
+	h1 em { font-style: normal; color: var(--blue); }
+	h1 em.red { color: var(--red); }
+	.sub { margin: 0; font-size: 22px; line-height: 1.45; color: var(--muted); max-width: 470px; }
+	.checks { list-style: none; margin: 28px 0 0; padding: 0; display: grid; gap: 12px; }
+	.checks li { display: flex; gap: 12px; align-items: center; font-size: 18px; font-weight: 600; color: #26304a; }
+	.checks li::before {
+		content: ""; flex: none; width: 24px; height: 24px; border-radius: 50%;
+		background: var(--blue) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M7 12.5l3.2 3.2L17 9' fill='none' stroke='white' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/100% no-repeat;
+	}
+
+	.left { position: absolute; left: 96px; top: 50%; transform: translateY(-54%); width: 520px; }
+	.center-head { position: absolute; top: 64px; left: 0; right: 0; text-align: center; }
+	.center-head h1 { font-size: 56px; margin: 16px 0 12px; }
+	.center-head .sub { margin: 0 auto; max-width: 720px; font-size: 21px; }
+
+	.brand { position: absolute; left: 96px; bottom: 44px; display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 17px; }
+	.brand img { width: 26px; height: 26px; }
+	.brand span { margin-left: 14px; font-size: 12px; font-weight: 600; letter-spacing: 0.22em; color: #9aa3b5; }
+
+	/* Floating cards */
+	.card {
+		position: absolute; background: #fff; border-radius: 16px; border: 1px solid var(--line);
+		box-shadow: 0 24px 60px -18px rgba(15, 35, 80, 0.28), 0 4px 14px rgba(15, 35, 80, 0.06);
+	}
+	.tag { padding: 14px 18px; display: flex; gap: 12px; align-items: center; }
+	.tag .ic { width: 38px; height: 38px; border-radius: 10px; display: grid; place-items: center; flex: none; }
+	.tag .k { font-size: 11px; font-weight: 700; letter-spacing: 0.14em; color: #8b93a7; text-transform: uppercase; }
+	.tag .v { font-size: 17px; font-weight: 700; margin-top: 2px; }
+
+	/* The real popup (popup.html), scaled up for legibility */
+	.popup {
+		width: 300px; padding: 18px; font: 14px system-ui, sans-serif; color: #222;
+		transform-origin: top left;
+	}
+	.popup .ph { display: flex; align-items: center; gap: 8px; margin: 0 0 4px; font-size: 15px; font-weight: 700; }
+	.popup .ph img { width: 20px; height: 20px; }
+	.popup .host { margin-bottom: 12px; color: #666; }
+	.popup .btn { width: 100%; padding: 10px; border-radius: 6px; font-size: 14px; color: #fff; background: var(--blue); text-align: center; font-weight: 500; }
+	.popup .btn.off { background: var(--red); }
+	.popup .note { margin-top: 10px; font-size: 12px; color: #888; }
+	.popup .cert { margin-top: 12px; padding-top: 10px; border-top: 1px solid #eee; font-size: 12px; color: #666; }
+
+	/* Browser window */
+	.browser { border-radius: 14px; overflow: hidden; background: #fff; }
+	.tabs { height: 40px; background: #dfe3ea; display: flex; align-items: flex-end; padding: 0 12px; gap: 8px; }
+	.dots { display: flex; gap: 7px; align-self: center; margin-right: 10px; }
+	.dots i { width: 12px; height: 12px; border-radius: 50%; display: block; }
+	.tab { height: 32px; padding: 0 16px; background: #fff; border-radius: 10px 10px 0 0; display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: #333; min-width: 200px; }
+	.bar { height: 44px; display: flex; align-items: center; gap: 12px; padding: 0 14px; border-bottom: 1px solid var(--line); }
+	.url { flex: 1; height: 30px; border-radius: 15px; background: #f0f2f6; display: flex; align-items: center; padding: 0 14px; gap: 8px; font-size: 13px; color: #444; }
+	.ext { width: 26px; height: 26px; border-radius: 6px; display: grid; place-items: center; background: #e8f1ff; }
+	.ext img { width: 18px; height: 18px; }
+
+	/* Placeholder page content */
+	.sk { background: #eceff4; border-radius: 6px; }
+	.page { padding: 26px 34px; }
+	.page .logo { width: 140px; height: 22px; background: #cfd6e2; border-radius: 6px; }
+	.navs { display: flex; gap: 14px; margin: 18px 0 26px; }
+	.navs .sk { height: 10px; width: 70px; }
+
+	/* Warning page (warning.html), scaled down inside the browser frame */
+	.warnpage { background: var(--warn); color: #fff; height: 100%; display: grid; place-items: center; font: 16px/1.5 system-ui, sans-serif; }
+	.warnpage main { max-width: 560px; padding: 10px 24px; }
+	.warnpage h2 { margin: 0 0 12px; font-size: 26px; line-height: 1.25; }
+	.warnpage p { margin: 0 0 12px; font-size: 15px; }
+	.warnpage .host { font-weight: 600; background: rgba(0, 0, 0, 0.25); padding: 2px 6px; border-radius: 4px; }
+	.warnpage .actions { display: flex; gap: 12px; align-items: center; margin-top: 20px; }
+	.warnpage .b1 { padding: 10px 18px; border-radius: 6px; background: #fff; color: var(--warn); font-weight: 600; font-size: 15px; }
+	.warnpage .b2 { text-decoration: underline; font-size: 15px; }
+	.warnpage .small { font-size: 12.5px; opacity: 0.85; margin-top: 22px; }
+
+	/* Cookie banner */
+	.cookie { padding: 20px 22px; width: 420px; }
+	.cookie h3 { margin: 0 0 6px; font-size: 17px; }
+	.cookie p { margin: 0 0 16px; font-size: 13.5px; color: #555; line-height: 1.45; }
+	.cookie .row { display: flex; gap: 10px; }
+	.cookie .cb { flex: 1; padding: 11px 10px; border-radius: 8px; text-align: center; font-size: 14px; font-weight: 600; }
+	.cookie .acc { background: #eef0f4; color: #8a91a1; }
+	.cookie .rej { background: var(--blue); color: #fff; box-shadow: 0 0 0 4px #bcd6ff; position: relative; }
+
+	.popup .links { display: flex; justify-content: space-between; gap: 10px; margin-top: 10px; font-size: 12px; color: var(--blue); }
+
+	/* Toolbar icon with badge */
+	.tb { display: flex; align-items: center; gap: 14px; padding: 14px 18px; }
+	.tb .icon { position: relative; width: 40px; height: 40px; border-radius: 10px; background: #f0f2f6; display: grid; place-items: center; }
+	.tb .icon img { width: 24px; height: 24px; }
+	.tb .icon b { position: absolute; right: -8px; bottom: -6px; min-width: 22px; padding: 1px 5px; border-radius: 8px; background: #5b6478; color: #fff; font-size: 12px; text-align: center; }
+
+	/* Settings page */
+	.opts { width: 560px; padding: 8px 0; }
+	.opts .orow { display: flex; align-items: center; gap: 16px; padding: 14px 22px; border-top: 1px solid var(--line); }
+	.opts .orow:first-child { border-top: 0; }
+	.opts .orow div { flex: 1; }
+	.opts .orow b { display: block; font-size: 15px; }
+	.opts .orow small { display: block; font-size: 12.5px; color: var(--muted); line-height: 1.4; margin-top: 2px; }
+	.sw { width: 42px; height: 24px; border-radius: 12px; background: var(--blue); position: relative; flex: none; }
+	.sw::before { content: ""; position: absolute; right: 3px; top: 3px; width: 18px; height: 18px; border-radius: 50%; background: #fff; }
+
+	/* Promo tile */
+	.promo { width: 440px; height: 280px; position: relative; overflow: hidden; display: none; background: linear-gradient(135deg, #1877f2 0%, #0b5bd3 60%, #0a3f99 100%); color: #fff; }
+	.promo.on { display: block; }
+	.promo img { position: absolute; left: 36px; top: 40px; width: 76px; height: 76px; border-radius: 18px; box-shadow: 0 10px 30px rgba(0,0,0,0.25); }
+	.promo h2 { position: absolute; left: 36px; top: 132px; margin: 0; font-size: 36px; letter-spacing: -0.03em; }
+	.promo p { position: absolute; left: 36px; right: 30px; top: 182px; margin: 0; font-size: 16px; line-height: 1.4; opacity: 0.92; }
+
+	/* Privacy tiles */
+	.tiles { position: absolute; left: 96px; right: 96px; top: 330px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 26px; }
+	.tile { position: relative; padding: 34px 30px; }
+	.tile .ic { width: 56px; height: 56px; border-radius: 14px; display: grid; place-items: center; margin-bottom: 22px; }
+	.tile h3 { margin: 0 0 10px; font-size: 24px; letter-spacing: -0.02em; }
+	.tile p { margin: 0; font-size: 16.5px; line-height: 1.5; color: var(--muted); }
+</style>
+</head>
+<body>
+
+<!-- 1. Ads -->
+<section class="slide" id="s1">
+	<div class="glow" style="width:520px;height:520px;right:120px;top:140px;background:#bcd6ff"></div>
+	<div class="left">
+		<span class="pill" data-t="s1pill"></span>
+		<h1 data-t="s1h"></h1>
+		<p class="sub" data-t="s1sub"></p>
+		<ul class="checks"><li data-t="s1c1"></li><li data-t="s1c2"></li><li data-t="s1c3"></li></ul>
+	</div>
+	<div class="card popup" style="left:790px;top:210px;transform:scale(1.28)">
+		<div class="ph"><img src="../icons/icon48.png" alt="">Quiet Blocker</div>
+		<div class="host">tvn24.pl</div>
+		<div class="btn" data-t="pDisable"></div>
+		<div class="note" data-t="pOn"></div>
+		<div class="cert" data-t="pCert"></div>
+		<div class="links"><span data-t="pReport"></span><span data-t="pSettings"></span></div>
+	</div>
+	<div class="card tag" style="left:690px;top:560px">
+		<div class="ic" style="background:#e7f8ee"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="#18a058" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+		<div><div class="k" data-t="s1t1k"></div><div class="v" data-t="s1t1v"></div></div>
+	</div>
+	<div class="card tb" style="left:960px;top:120px">
+		<div class="icon"><img src="../icons/icon32.png" alt=""><b>14</b></div>
+		<div><div class="k" style="font-size:11px;font-weight:700;letter-spacing:.14em;color:#8b93a7;text-transform:uppercase" data-t="s1t2k"></div><div style="font-size:17px;font-weight:700" data-t="s1t2v"></div></div>
+	</div>
+	<div class="brand"><img src="../icons/icon48.png" alt="">Quiet Blocker<span data-t="brand"></span></div>
+</section>
+
+<!-- 2. CERT Polska -->
+<section class="slide" id="s2">
+	<div class="glow" style="width:560px;height:480px;right:80px;top:200px;background:#ffc9c4"></div>
+	<div class="left" style="width:470px">
+		<span class="pill red" data-t="s2pill"></span>
+		<h1 data-t="s2h"></h1>
+		<p class="sub" data-t="s2sub"></p>
+		<ul class="checks"><li data-t="s2c1"></li><li data-t="s2c2"></li><li data-t="s2c3"></li></ul>
+	</div>
+	<div class="card browser" style="left:610px;top:170px;width:620px;height:420px">
+		<div class="tabs">
+			<div class="dots"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i></div>
+			<div class="tab"><img src="../icons/icon16.png" width="14" alt=""><span data-t="wTitle"></span></div>
+		</div>
+		<div class="bar">
+			<div class="url"><img src="../icons/icon16.png" width="14" alt="">Quiet Blocker</div>
+			<div class="ext"><img src="../icons/icon32.png" alt=""></div>
+		</div>
+		<div class="warnpage" style="height:336px">
+			<main>
+				<h2 data-t="wHead"></h2>
+				<p><span class="host">odbierz-paczke-dzis.xyz</span> <span data-t="wBody"></span></p>
+				<div class="actions"><span class="b1" data-t="wBack"></span><span class="b2" data-t="wCont"></span></div>
+				<p class="small" data-t="wSrc"></p>
+			</main>
+		</div>
+	</div>
+	<div class="card tag" style="left:560px;top:570px">
+		<div class="ic" style="background:#fdecea"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6z" fill="none" stroke="#d93025" stroke-width="2" stroke-linejoin="round"/><path d="M12 8v5M12 16.5v.5" stroke="#d93025" stroke-width="2.4" stroke-linecap="round"/></svg></div>
+		<div><div class="k" data-t="s2tk"></div><div class="v" data-t="s2tv"></div></div>
+	</div>
+	<div class="brand"><img src="../icons/icon48.png" alt="">Quiet Blocker<span data-t="brand"></span></div>
+</section>
+
+<!-- 3. Cookie pop-ups -->
+<section class="slide" id="s3">
+	<div class="glow" style="width:520px;height:460px;right:140px;top:220px;background:#bcd6ff"></div>
+	<div class="left" style="width:500px">
+		<span class="pill" data-t="s3pill"></span>
+		<h1 data-t="s3h"></h1>
+		<p class="sub" data-t="s3sub"></p>
+		<ul class="checks"><li data-t="s3c1"></li><li data-t="s3c2"></li><li data-t="s3c3"></li></ul>
+	</div>
+	<div class="card browser" style="left:650px;top:140px;width:570px;height:470px">
+		<div class="tabs">
+			<div class="dots"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i></div>
+			<div class="tab"><span class="sk" style="width:14px;height:14px;border-radius:4px"></span>Wiadomości</div>
+		</div>
+		<div class="bar">
+			<div class="url">🔒 news.example</div>
+			<div class="ext"><img src="../icons/icon32.png" alt=""></div>
+		</div>
+		<div class="page">
+			<div class="logo"></div>
+			<div class="navs"><div class="sk"></div><div class="sk"></div><div class="sk"></div><div class="sk"></div></div>
+			<div class="sk" style="height:26px;width:88%;margin-bottom:10px"></div>
+			<div class="sk" style="height:26px;width:64%;margin-bottom:22px"></div>
+			<div style="display:flex;gap:18px">
+				<div class="sk" style="width:220px;height:150px"></div>
+				<div style="flex:1;display:grid;gap:10px;align-content:start">
+					<div class="sk" style="height:10px"></div><div class="sk" style="height:10px"></div>
+					<div class="sk" style="height:10px;width:80%"></div><div class="sk" style="height:10px"></div>
+					<div class="sk" style="height:10px;width:60%"></div>
+				</div>
+			</div>
+		</div>
+	</div>
+	<div class="card cookie" style="left:705px;top:430px">
+		<h3>🍪 Ta strona używa plików cookie</h3>
+		<p>Używamy plików cookie do personalizacji treści i reklam oraz do analizy ruchu.</p>
+		<div class="row"><div class="cb acc">Akceptuję wszystkie</div><div class="cb rej">Nie wyrażam zgody</div></div>
+	</div>
+	<div class="card tag" style="left:1000px;top:360px">
+		<div class="ic" style="background:#e7f8ee"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="#18a058" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+		<div><div class="k" data-t="s3tk"></div><div class="v" data-t="s3tv"></div></div>
+	</div>
+	<div class="brand"><img src="../icons/icon48.png" alt="">Quiet Blocker<span data-t="brand"></span></div>
+</section>
+
+<!-- 4. Control -->
+<section class="slide" id="s4">
+	<div class="glow" style="width:760px;height:420px;left:260px;top:380px;background:#cfe0ff"></div>
+	<div class="center-head">
+		<span class="pill" data-t="s4pill"></span>
+		<h1 data-t="s4h"></h1>
+		<p class="sub" data-t="s4sub"></p>
+	</div>
+	<div class="card opts" style="left:150px;top:330px">
+		<div class="orow"><div><b data-t="oAds"></b><small data-t="oAdsH"></small></div><span class="sw"></span></div>
+		<div class="orow"><div><b data-t="oCookies"></b><small data-t="oCookiesH"></small></div><span class="sw"></span></div>
+		<div class="orow"><div><b data-t="oScam"></b><small data-t="oScamH"></small></div><span class="sw"></span></div>
+		<div class="orow"><div><b data-t="oBadge"></b><small data-t="oBadgeH"></small></div><span class="sw"></span></div>
+	</div>
+	<div class="card popup" style="left:780px;top:360px;transform:scale(1.2)">
+		<div class="ph"><img src="../icons/icon48.png" alt="">Quiet Blocker</div>
+		<div class="host">bielsko.info</div>
+		<div class="btn off" data-t="pEnable"></div>
+		<div class="note" data-t="pOff"></div>
+		<div class="cert" data-t="pCert"></div>
+		<div class="links"><span data-t="pReport"></span><span data-t="pSettings"></span></div>
+	</div>
+	<div class="brand"><img src="../icons/icon48.png" alt="">Quiet Blocker<span data-t="brand"></span></div>
+</section>
+
+<!-- 5. Privacy -->
+<section class="slide" id="s5">
+	<div class="glow" style="width:900px;height:360px;left:190px;top:380px;background:#d6e6ff"></div>
+	<div class="center-head">
+		<span class="pill" data-t="s5pill"></span>
+		<h1 data-t="s5h"></h1>
+		<p class="sub" data-t="s5sub"></p>
+	</div>
+	<div class="tiles">
+		<div class="card tile">
+			<div class="ic" style="background:#e8f1ff"><svg width="28" height="28" viewBox="0 0 24 24"><path d="M3 12s3.5-6 9-6 9 6 9 6-3.5 6-9 6-9-6-9-6z" fill="none" stroke="#1877f2" stroke-width="2"/><path d="M4 20L20 4" stroke="#1877f2" stroke-width="2.2" stroke-linecap="round"/></svg></div>
+			<h3 data-t="s5t1h"></h3><p data-t="s5t1p"></p>
+		</div>
+		<div class="card tile">
+			<div class="ic" style="background:#e7f8ee"><svg width="28" height="28" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4" fill="none" stroke="#18a058" stroke-width="2"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6" fill="none" stroke="#18a058" stroke-width="2" stroke-linecap="round"/></svg></div>
+			<h3 data-t="s5t2h"></h3><p data-t="s5t2p"></p>
+		</div>
+		<div class="card tile">
+			<div class="ic" style="background:#fdecea"><svg width="28" height="28" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6z" fill="none" stroke="#d93025" stroke-width="2" stroke-linejoin="round"/><path d="M8.5 12l2.5 2.5 4.5-5" fill="none" stroke="#d93025" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+			<h3 data-t="s5t3h"></h3><p data-t="s5t3p"></p>
+		</div>
+	</div>
+	<div class="brand"><img src="../icons/icon48.png" alt="">Quiet Blocker<span data-t="brand"></span></div>
+</section>
+
+<!-- Small promo tile, 440×280 -->
+<section class="promo" id="spromo">
+	<img src="../icons/icon128.png" alt="">
+	<h2>Quiet Blocker</h2>
+	<p data-t="promo"></p>
+</section>
+
+<script>
+const T = {
+	en: {
+		brand: "BROWSER EXTENSION",
+		pDisable: "Disable on this site", pEnable: "Enable on this site",
+		pOn: "Blocking is ON for this site.", pOff: "Blocking is OFF for this site.",
+		pCert: "Scam sites blocked (CERT Polska): 131,000 · updated 12 min ago",
+		pReport: "Report a scam to CERT Polska", pSettings: "Settings",
+		s1pill: "Ad blocker", s1h: "Ads gone.<br><em>No “disable your ad&nbsp;blocker” walls.</em>",
+		s1sub: "Quiet Blocker hides ads instead of breaking them, so sites can’t tell it’s there.",
+		s1c1: "EasyList and the Official Polish Filters", s1c2: "Hides ad slots and promoted posts", s1c3: "Works on sites that fight ad blockers",
+		s1t1k: "Anti-adblock", s1t1v: "No warning shown", s1t2k: "On this page", s1t2v: "14 blocked",
+		s2pill: "Scam protection", s2h: "Stops scam sites <em class=\"red\">before they load</em>",
+		s2sub: "Phishing and fake shop sites from the CERT Polska warning list are blocked with a clear warning.",
+		s2c1: "Uses the public CERT Polska list", s2c2: "Updated every hour", s2c3: "Works even with private DNS",
+		s2tk: "CERT Polska list", s2tv: "131,000 dangerous domains",
+		wTitle: "Dangerous site blocked", wHead: "This site is on the CERT Polska warning list",
+		wBody: "was reported as dangerous: it is likely a phishing or scam site that tries to steal passwords, card details or money.",
+		wBack: "Take me back to safety", wCont: "Continue anyway (unsafe)", wSrc: "Source: CERT Polska warning list",
+		s3pill: "Cookie pop-ups", s3h: "Cookie pop-ups, <em>rejected for you</em>",
+		s3sub: "Quiet Blocker answers consent pop-ups with “Reject” automatically. It never clicks “Accept”.",
+		s3c1: "Onet, Interia, Gazeta and thousands more", s3c2: "OneTrust, Cookiebot, Didomi and others", s3c3: "Gives the page its scrolling back",
+		s3tk: "Clicked for you", s3tv: "Reject",
+		s4pill: "You’re in control", s4h: "Your browser, <em>your rules</em>",
+		s4sub: "Switch each protection on or off, and turn blocking off on any site in one click.",
+		oAds: "Block and hide ads", oAdsH: "Hides ads without triggering “disable your ad blocker” walls.",
+		oCookies: "Reject cookie pop-ups", oCookiesH: "Clicks “Reject” where it can. Never clicks “Accept”.",
+		oScam: "Warn about scam sites", oScamH: "CERT Polska warning list, downloaded every hour.",
+		oBadge: "Show blocked requests on the icon", oBadgeH: "Counts what was blocked on the current page.",
+		s5pill: "Private by design", s5h: "Protects you. <em>Doesn’t watch you.</em>",
+		s5sub: "Everything runs inside your browser. Nothing about you or the pages you visit ever leaves it.",
+		s5t1h: "No data collected", s5t1p: "No tracking, no analytics, no browsing history sent anywhere.",
+		s5t2h: "No account", s5t2p: "Install it and it works. Nothing to sign up for.",
+		s5t3h: "One download", s5t3p: "The only thing it fetches is the public CERT Polska list, once an hour.",
+		promo: "Blocks ads quietly, rejects cookie pop-ups and stops scam sites.",
+	},
+	pl: {
+		brand: "ROZSZERZENIE PRZEGLĄDARKI",
+		pDisable: "Wyłącz na tej stronie", pEnable: "Włącz na tej stronie",
+		pOn: "Blokowanie jest WŁĄCZONE na tej stronie.", pOff: "Blokowanie jest WYŁĄCZONE na tej stronie.",
+		pCert: "Blokowane oszukańcze strony (CERT Polska): 131 000 · aktualizacja: 12 min temu",
+		pReport: "Zgłoś oszustwo do CERT Polska", pSettings: "Ustawienia",
+		s1pill: "Bloker reklam", s1h: "Bez reklam.<br><em>Bez próśb o&nbsp;wyłączenie blokera.</em>",
+		s1sub: "Quiet Blocker ukrywa reklamy, zamiast je psuć, więc strony nie wiedzą, że działa.",
+		s1c1: "EasyList i Oficjalne Polskie Filtry", s1c2: "Ukrywa reklamy i posty sponsorowane", s1c3: "Działa na stronach, które walczą z blokerami",
+		s1t1k: "Antyadblock", s1t1v: "Brak komunikatu", s1t2k: "Na tej stronie", s1t2v: "14 zablokowanych",
+		s2pill: "Ochrona przed oszustwami", s2h: "Zatrzymuje oszustów, <em class=\"red\">zanim strona się załaduje</em>",
+		s2sub: "Strony wyłudzające dane i fałszywe sklepy z listy ostrzeżeń CERT Polska są blokowane z wyraźnym ostrzeżeniem.",
+		s2c1: "Publiczna lista CERT Polska", s2c2: "Aktualizowana co godzinę", s2c3: "Działa także przy prywatnym DNS",
+		s2tk: "Lista CERT Polska", s2tv: "131 000 niebezpiecznych domen",
+		wTitle: "Zablokowano niebezpieczną stronę", wHead: "Ta strona jest na liście ostrzeżeń CERT Polska",
+		wBody: "została zgłoszona jako niebezpieczna: to najpewniej strona, która próbuje wyłudzić hasła, dane karty lub pieniądze.",
+		wBack: "Wróć bezpiecznie", wCont: "Mimo to przejdź (niebezpieczne)", wSrc: "Źródło: lista ostrzeżeń CERT Polska",
+		s3pill: "Okienka cookies", s3h: "Okienka cookies <em>odrzucone za Ciebie</em>",
+		s3sub: "Quiet Blocker sam odpowiada „Odrzuć” w okienkach zgód. Nigdy nie klika „Akceptuj”.",
+		s3c1: "Onet, Interia, Gazeta i tysiące innych", s3c2: "OneTrust, Cookiebot, Didomi i inne", s3c3: "Przywraca przewijanie strony",
+		s3tk: "Kliknięte za Ciebie", s3tv: "Nie wyrażam zgody",
+		s4pill: "Ty decydujesz", s4h: "Twoja przeglądarka, <em>Twoje zasady</em>",
+		s4sub: "Włączaj i wyłączaj każdą ochronę osobno, a na dowolnej stronie wyłącz blokowanie jednym kliknięciem.",
+		oAds: "Blokuj i ukrywaj reklamy", oAdsH: "Bez komunikatów „wyłącz blokowanie reklam”.",
+		oCookies: "Odrzucaj okienka cookies", oCookiesH: "Klika „Odrzuć”, gdzie się da. Nigdy „Akceptuj”.",
+		oScam: "Ostrzegaj przed oszukańczymi stronami", oScamH: "Lista ostrzeżeń CERT Polska, pobierana co godzinę.",
+		oBadge: "Pokazuj liczbę zablokowanych na ikonie", oBadgeH: "Liczy, co zablokowano na bieżącej stronie.",
+		s5pill: "Prywatność przede wszystkim", s5h: "Chroni Cię. <em>Nie śledzi Cię.</em>",
+		s5sub: "Wszystko dzieje się w Twojej przeglądarce. Nic o Tobie ani o odwiedzanych stronach jej nie opuszcza.",
+		s5t1h: "Zero zbieranych danych", s5t1p: "Bez śledzenia, bez analityki, bez wysyłania historii przeglądania.",
+		s5t2h: "Bez konta", s5t2p: "Instalujesz i działa. Nie trzeba się nigdzie rejestrować.",
+		s5t3h: "Jedno pobranie", s5t3p: "Jedyne, co pobiera, to publiczna lista CERT Polska, raz na godzinę.",
+		promo: "Cicho blokuje reklamy, odrzuca okienka cookies i zatrzymuje oszustów.",
+	},
+};
+const q = new URLSearchParams(location.search);
+const lang = q.get("lang") === "pl" ? "pl" : "en";
+document.documentElement.lang = lang;
+for (const el of document.querySelectorAll("[data-t]")) el.innerHTML = T[lang][el.dataset.t];
+document.getElementById("s" + (q.get("s") || "1")).classList.add("on");
+</script>
+</body>
+</html>

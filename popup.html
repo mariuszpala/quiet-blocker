@@ -3,8 +3,9 @@
 <head>
 	<meta charset="utf-8">
 	<style>
-		body { width: 260px; margin: 0; padding: 14px; font: 14px system-ui, sans-serif; color: #222; }
-		h1 { margin: 0 0 4px; font-size: 15px; }
+		body { width: 280px; margin: 0; padding: 14px; font: 14px system-ui, sans-serif; color: #222; }
+		h1 { display: flex; align-items: center; gap: 8px; margin: 0 0 4px; font-size: 15px; }
+		h1 img { width: 18px; height: 18px; }
 		#host { margin-bottom: 12px; color: #666; word-break: break-all; }
 		button { width: 100%; padding: 9px; border: 0; border-radius: 6px; font-size: 14px; cursor: pointer; color: #fff; background: #1877f2; }
 		button.off { background: #d93025; }
@@ -12,14 +13,22 @@
 		#note { margin-top: 10px; font-size: 12px; color: #888; }
 		#cert { margin-top: 12px; padding-top: 10px; border-top: 1px solid #eee; font-size: 12px; color: #666; }
 		#cert.error { color: #d93025; }
+		.links { display: flex; justify-content: space-between; gap: 10px; margin-top: 10px; font-size: 12px; }
+		.links a { color: #1877f2; text-decoration: none; cursor: pointer; }
+		.links a:hover { text-decoration: underline; }
 	</style>
 </head>
 <body>
-	<h1>Quiet Blocker</h1>
+	<h1><img src="icons/icon32.png" alt="">Quiet Blocker</h1>
 	<div id="host"></div>
 	<button id="toggle" disabled>…</button>
 	<div id="note"></div>
 	<div id="cert"></div>
+	<div class="links">
+		<a id="report" data-i18n="popupReport"></a>
+		<a id="settings" data-i18n="popupSettings"></a>
+	</div>
+	<script src="i18n.js"></script>
 	<script src="popup.js"></script>
 </body>
 </html>

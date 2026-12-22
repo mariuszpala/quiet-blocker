@@ -1,0 +1,179 @@
+{
+	"extName": {
+		"message": "Quiet Blocker"
+	},
+	"extDescription": {
+		"message": "Cichy bloker reklam, który odrzuca też okienka cookies i ostrzega przed oszustwami z listy CERT Polska."
+	},
+	"popupUnavailable": {
+		"message": "Niedostępne na tej stronie"
+	},
+	"popupDisable": {
+		"message": "Wyłącz na tej stronie"
+	},
+	"popupEnable": {
+		"message": "Włącz na tej stronie"
+	},
+	"popupOn": {
+		"message": "Blokowanie jest WŁĄCZONE na tej stronie."
+	},
+	"popupOff": {
+		"message": "Blokowanie jest WYŁĄCZONE na tej stronie."
+	},
+	"popupReport": {
+		"message": "Zgłoś oszustwo do CERT Polska"
+	},
+	"popupSettings": {
+		"message": "Ustawienia"
+	},
+	"certCount": {
+		"message": "Blokowane oszukańcze strony (CERT Polska): $COUNT$ · aktualizacja: $AGO$",
+		"placeholders": {
+			"count": {
+				"content": "$1"
+			},
+			"ago": {
+				"content": "$2"
+			}
+		}
+	},
+	"certDownloading": {
+		"message": "Lista oszukańczych stron: pobieranie…"
+	},
+	"certError": {
+		"message": "Nie udało się pobrać listy oszukańczych stron: $ERROR$",
+		"placeholders": {
+			"error": {
+				"content": "$1"
+			}
+		}
+	},
+	"certOff": {
+		"message": "Ostrzeżenia przed oszukańczymi stronami są wyłączone."
+	},
+	"agoNow": {
+		"message": "przed chwilą"
+	},
+	"agoMinutes": {
+		"message": "$N$ min temu",
+		"placeholders": {
+			"n": {
+				"content": "$1"
+			}
+		}
+	},
+	"agoHours": {
+		"message": "$N$ godz. temu",
+		"placeholders": {
+			"n": {
+				"content": "$1"
+			}
+		}
+	},
+	"agoDays": {
+		"message": "$N$ dni temu",
+		"placeholders": {
+			"n": {
+				"content": "$1"
+			}
+		}
+	},
+	"warnTitle": {
+		"message": "Zablokowano niebezpieczną stronę"
+	},
+	"warnHeading": {
+		"message": "Ta strona jest na liście ostrzeżeń CERT Polska"
+	},
+	"warnUnknownHost": {
+		"message": "Ta strona"
+	},
+	"warnReported": {
+		"message": "została zgłoszona jako niebezpieczna: to najpewniej strona, która próbuje wyłudzić hasła, dane karty lub pieniądze."
+	},
+	"warnStopped": {
+		"message": "Quiet Blocker zatrzymał stronę, zanim się załadowała. Nic z niej nie trafiło do Twojej przeglądarki."
+	},
+	"warnBack": {
+		"message": "Wróć bezpiecznie"
+	},
+	"warnContinue": {
+		"message": "Mimo to przejdź (niebezpieczne)"
+	},
+	"warnSource": {
+		"message": "Źródło:"
+	},
+	"warnSourceLink": {
+		"message": "lista ostrzeżeń CERT Polska"
+	},
+	"warnMistake": {
+		"message": "Uważasz, że strona trafiła na listę przez pomyłkę? Zgłoś to na"
+	},
+	"optTitle": {
+		"message": "Ustawienia Quiet Blocker"
+	},
+	"optProtection": {
+		"message": "Ochrona"
+	},
+	"optAds": {
+		"message": "Blokuj i ukrywaj reklamy"
+	},
+	"optAdsHelp": {
+		"message": "Ukrywa reklamy, nie wywołując komunikatów „wyłącz blokowanie reklam”."
+	},
+	"optCookies": {
+		"message": "Odrzucaj okienka cookies"
+	},
+	"optCookiesHelp": {
+		"message": "Ukrywa okienka zgód i tam, gdzie się da, klika „Odrzuć”. Nigdy nie klika „Akceptuj”."
+	},
+	"optScam": {
+		"message": "Ostrzegaj przed oszukańczymi stronami"
+	},
+	"optScamHelp": {
+		"message": "Blokuje strony z listy ostrzeżeń CERT Polska. Lista jest pobierana co godzinę."
+	},
+	"optBadge": {
+		"message": "Pokazuj liczbę zablokowanych elementów na ikonie"
+	},
+	"optBadgeHelp": {
+		"message": "Liczba na ikonie rozszerzenia pokazuje, ile zablokowano na bieżącej stronie."
+	},
+	"optUpdateNow": {
+		"message": "Aktualizuj teraz"
+	},
+	"optDisabled": {
+		"message": "Strony z wyłączonym blokowaniem"
+	},
+	"optDisabledHelp": {
+		"message": "Na tych stronach reklamy i okienka cookies nie są ruszane. Ostrzeżenia przed oszustwami nadal działają."
+	},
+	"optDisabledEmpty": {
+		"message": "Brak. Aby dodać stronę, użyj przycisku „Wyłącz na tej stronie” w okienku rozszerzenia."
+	},
+	"optRemove": {
+		"message": "Włącz ponownie"
+	},
+	"optLists": {
+		"message": "Listy filtrów"
+	},
+	"optListsHelp": {
+		"message": "Wbudowane w tę wersję. Dziękujemy ich autorom."
+	},
+	"optVersion": {
+		"message": "wersja $V$",
+		"placeholders": {
+			"v": {
+				"content": "$1"
+			}
+		}
+	},
+	"optLicense": {
+		"message": "licencja"
+	},
+	"optPrivacy": {
+		"message": "Polityka prywatności"
+	},
+	"optPrivacyText": {
+		"message": "Quiet Blocker nie zbiera żadnych danych. Jedyne połączenie, jakie wykonuje, to cogodzinne pobranie listy CERT Polska."
+	}
+}

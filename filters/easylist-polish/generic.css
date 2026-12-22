@@ -1,0 +1,21 @@
+/* EasyList Polish 202612220812, converted by scripts/build-filters.mjs. Source and license: LICENSE.txt in this folder. */
+#ads_under_article{display:none!important}
+#reklama_gora{display:none!important}
+#tytul_sponsorowane{display:none!important}
+.a-d-v{display:none!important}
+.a-d-v-i{display:none!important}
+.adocean_billboard{display:none!important}
+.baner_reklama{display:none!important}
+.box-reklama{display:none!important}
+.linkSponsorowany{display:none!important}
+.linkiSponsorowane{display:none!important}
+.ncwAdCommon{display:none!important}
+.rekl_srod_top{display:none!important}
+.reklama-post{display:none!important}
+.reklama-wtekscie{display:none!important}
+.reklama_under{display:none!important}
+a[href^="http://czasdzieci.pl/adurl"]{display:none!important}
+a[href^="http://rtb.4finance.com/click/"]{display:none!important}
+a[href^="http://wlbetathome.adsrv.eacdn.com"]{display:none!important}
+div[onclick^="update_ad("]{display:none!important}
+li[data-title="Sponsorowane"]{display:none!important}

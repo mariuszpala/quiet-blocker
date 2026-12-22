@@ -1,25 +1,3 @@
-/* Cosmetic filters: hide ad slots instead of blocking their scripts. */
-.ad-ph,
-ins.adsbygoogle,
-[id^="div-gpt-ad"],
-[id^="google_ads_iframe"],
-[id^="eurosportGlobal-banner"],
-iframe[src*="doubleclick.net"],
-iframe[src*="googlesyndication.com"],
-/* bielsko.info */
-header.reklama,
-.zajawka-reklama,
-.resizable-outer.reklama-display-desktop,
-.resizable-outer.reklama-display-mobile,
-/* bielsko.biala.pl */
-[class*="cukierek"],
-.article-advertisement,
-aside[aria-label="Reklama"],
-/* x.com: promoted posts carry a label element whose id ends in "-promoted" */
-div[role="article"]:has([id$="-promoted"]) {
-	display: none !important;
-}
-
 /* Cookie consent pop-ups of common consent tools. cookies.js then clicks "Reject" where it can. */
 #onetrust-consent-sdk,
 #CybotCookiebotDialog,
@@ -37,7 +15,9 @@ div[role="article"]:has([id$="-promoted"]) {
 #cookie-law-info-bar,
 .cc-window.cc-banner,
 .cc-window.cc-floating,
-[id^="sp_message_container_"] {
+[id^="sp_message_container_"],
+.cmp-app_gdpr,
+form.rodo-popup {
 	display: none !important;
 }
 

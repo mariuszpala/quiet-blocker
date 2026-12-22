@@ -6,27 +6,24 @@ function render(host, isDisabled) {
 	hostEl.textContent = host;
 	button.disabled = false;
 	button.className = isDisabled ? "off" : "";
-	button.textContent = isDisabled ? "Enable on this site" : "Disable on this site";
-	note.textContent = isDisabled ? "Blocking is OFF for this site." : "Blocking is ON for this site.";
+	button.textContent = t(isDisabled ? "popupEnable" : "popupDisable");
+	note.textContent = t(isDisabled ? "popupOff" : "popupOn");
 }
 
-function ago(ms) {
-	const min = Math.round((Date.now() - ms) / 60000);
-	if (min < 1) return "just now";
-	if (min < 60) return `${min} min ago`;
-	const h = Math.round(min / 60);
-	return h < 48 ? `${h} h ago` : `${Math.round(h / 24)} days ago`;
-}
+document.getElementById("settings").addEventListener("click", () => chrome.runtime.openOptionsPage());
+document.getElementById("report").addEventListener("click", () => chrome.tabs.create({ url: "https://incydent.cert.pl/" }));
 
 (async () => {
 	const certEl = document.getElementById("cert");
-	const { cert } = await chrome.storage.local.get("cert");
-	if (!cert?.count) {
-		certEl.textContent = cert?.error ? `Scam site list could not be downloaded: ${cert.error}` : "Scam site list: downloading…";
+	const { cert, settings = {} } = await chrome.storage.local.get(["cert", "settings"]);
+	if (settings.scam === false) {
+		certEl.textContent = t("certOff");
+	} else if (!cert?.count) {
+		certEl.textContent = cert?.error ? t("certError", cert.error) : t("certDownloading");
 		certEl.className = cert?.error ? "error" : "";
 	} else {
 		const stale = cert.error && Date.now() - cert.updated > 24 * 3600 * 1000;
-		certEl.textContent = `Scam sites blocked (CERT Polska): ${cert.count.toLocaleString()} · updated ${ago(cert.updated)}`;
+		certEl.textContent = t("certCount", cert.count.toLocaleString(document.documentElement.lang), ago(cert.updated));
 		certEl.className = stale ? "error" : "";
 	}
 })();
@@ -40,7 +37,8 @@ function ago(ms) {
 	} catch (e) {}
 
 	if (!host) {
-		hostEl.textContent = "Not available on this page";
+		hostEl.textContent = t("popupUnavailable");
+		button.hidden = true;
 		return;
 	}
 

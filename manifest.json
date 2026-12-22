@@ -1,13 +1,12 @@
 {
 	"manifest_version": 3,
-	"name": "Quiet Blocker",
-	"version": "1.3",
-	"description": "Quiet ad blocker that also rejects cookie pop-ups and warns about scam sites on the CERT Polska list.",
+	"name": "__MSG_extName__",
+	"version": "1.4",
+	"description": "__MSG_extDescription__",
 	"permissions": [
 		"declarativeNetRequest",
 		"scripting",
 		"storage",
-		"activeTab",
 		"alarms"
 	],
 	"declarative_net_request": {
@@ -16,6 +15,26 @@
 				"id": "ads",
 				"enabled": true,
 				"path": "rules.json"
+			},
+			{
+				"id": "easylist",
+				"enabled": true,
+				"path": "filters/easylist/rules.json"
+			},
+			{
+				"id": "easylist-polish",
+				"enabled": true,
+				"path": "filters/easylist-polish/rules.json"
+			},
+			{
+				"id": "polish-filters",
+				"enabled": true,
+				"path": "filters/polish-filters/rules.json"
+			},
+			{
+				"id": "polish-cookies",
+				"enabled": true,
+				"path": "filters/polish-cookies/rules.json"
 			}
 		]
 	},
@@ -49,5 +68,7 @@
 				"<all_urls>"
 			]
 		}
-	]
+	],
+	"default_locale": "en",
+	"options_page": "options.html"
 }

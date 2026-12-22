@@ -1,0 +1,8 @@
+EasyList Polish, version 202612220812
+
+Source: https://easylist-downloads.adblockplus.org/easylistpolish.txt
+Authors: The EasyList authors (https://easylist.to/)
+License: dual licensed under CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0/)
+and GNU GPL v3 or later (https://www.gnu.org/licenses/gpl-3.0.html).
+The files in this folder are converted from that list by scripts/build-filters.mjs
+and are distributed under the same terms.

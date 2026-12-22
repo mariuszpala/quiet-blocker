@@ -1,0 +1,179 @@
+{
+	"extName": {
+		"message": "Quiet Blocker"
+	},
+	"extDescription": {
+		"message": "Quiet ad blocker that also rejects cookie pop-ups and warns about scam sites on the CERT Polska list."
+	},
+	"popupUnavailable": {
+		"message": "Not available on this page"
+	},
+	"popupDisable": {
+		"message": "Disable on this site"
+	},
+	"popupEnable": {
+		"message": "Enable on this site"
+	},
+	"popupOn": {
+		"message": "Blocking is ON for this site."
+	},
+	"popupOff": {
+		"message": "Blocking is OFF for this site."
+	},
+	"popupReport": {
+		"message": "Report a scam to CERT Polska"
+	},
+	"popupSettings": {
+		"message": "Settings"
+	},
+	"certCount": {
+		"message": "Scam sites blocked (CERT Polska): $COUNT$ · updated $AGO$",
+		"placeholders": {
+			"count": {
+				"content": "$1"
+			},
+			"ago": {
+				"content": "$2"
+			}
+		}
+	},
+	"certDownloading": {
+		"message": "Scam site list: downloading…"
+	},
+	"certError": {
+		"message": "Scam site list could not be downloaded: $ERROR$",
+		"placeholders": {
+			"error": {
+				"content": "$1"
+			}
+		}
+	},
+	"certOff": {
+		"message": "Scam site warnings are off."
+	},
+	"agoNow": {
+		"message": "just now"
+	},
+	"agoMinutes": {
+		"message": "$N$ min ago",
+		"placeholders": {
+			"n": {
+				"content": "$1"
+			}
+		}
+	},
+	"agoHours": {
+		"message": "$N$ h ago",
+		"placeholders": {
+			"n": {
+				"content": "$1"
+			}
+		}
+	},
+	"agoDays": {
+		"message": "$N$ days ago",
+		"placeholders": {
+			"n": {
+				"content": "$1"
+			}
+		}
+	},
+	"warnTitle": {
+		"message": "Dangerous site blocked"
+	},
+	"warnHeading": {
+		"message": "This site is on the CERT Polska warning list"
+	},
+	"warnUnknownHost": {
+		"message": "This site"
+	},
+	"warnReported": {
+		"message": "was reported as dangerous: it is likely a phishing or scam site that tries to steal passwords, card details or money."
+	},
+	"warnStopped": {
+		"message": "Quiet Blocker stopped the page before it loaded. Nothing from it reached your browser."
+	},
+	"warnBack": {
+		"message": "Take me back to safety"
+	},
+	"warnContinue": {
+		"message": "Continue anyway (unsafe)"
+	},
+	"warnSource": {
+		"message": "Source:"
+	},
+	"warnSourceLink": {
+		"message": "CERT Polska warning list"
+	},
+	"warnMistake": {
+		"message": "Think the site is listed by mistake? Report it at"
+	},
+	"optTitle": {
+		"message": "Quiet Blocker settings"
+	},
+	"optProtection": {
+		"message": "Protection"
+	},
+	"optAds": {
+		"message": "Block and hide ads"
+	},
+	"optAdsHelp": {
+		"message": "Hides ads without triggering “disable your ad blocker” walls."
+	},
+	"optCookies": {
+		"message": "Reject cookie pop-ups"
+	},
+	"optCookiesHelp": {
+		"message": "Hides consent pop-ups and clicks “Reject” where it can. Never clicks “Accept”."
+	},
+	"optScam": {
+		"message": "Warn about scam sites"
+	},
+	"optScamHelp": {
+		"message": "Blocks sites on the CERT Polska warning list. The list is downloaded every hour."
+	},
+	"optBadge": {
+		"message": "Show blocked requests on the icon"
+	},
+	"optBadgeHelp": {
+		"message": "The number on the toolbar icon counts what was blocked on the current page."
+	},
+	"optUpdateNow": {
+		"message": "Update now"
+	},
+	"optDisabled": {
+		"message": "Sites where blocking is off"
+	},
+	"optDisabledHelp": {
+		"message": "Ads and cookie pop-ups are left alone on these sites. Scam warnings still work."
+	},
+	"optDisabledEmpty": {
+		"message": "None. Use “Disable on this site” in the toolbar popup to add one."
+	},
+	"optRemove": {
+		"message": "Turn blocking back on"
+	},
+	"optLists": {
+		"message": "Filter lists"
+	},
+	"optListsHelp": {
+		"message": "Built into this version. Thank you to their authors."
+	},
+	"optVersion": {
+		"message": "version $V$",
+		"placeholders": {
+			"v": {
+				"content": "$1"
+			}
+		}
+	},
+	"optLicense": {
+		"message": "license"
+	},
+	"optPrivacy": {
+		"message": "Privacy policy"
+	},
+	"optPrivacyText": {
+		"message": "Quiet Blocker collects no data. Its only network request is the hourly download of the CERT Polska list."
+	}
+}

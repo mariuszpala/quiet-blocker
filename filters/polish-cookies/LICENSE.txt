@@ -1,0 +1,8 @@
+Polskie Filtry RODO-Ciasteczkowe, version 2026.10.30.0
+
+Source: https://raw.githubusercontent.com/MajkiIT/polish-ads-filter/master/cookies_filters/adblock_cookies.txt
+Authors: Certyficate IT, Filters Heroes and the Polish Filters contributors
+(https://github.com/MajkiIT/polish-ads-filter)
+License: CC BY-NC-SA 4.0 (https://creativecommons.org/licenses/by-nc-sa/4.0/).
+The files in this folder are converted from that list by scripts/build-filters.mjs
+and are distributed under the same terms: free of charge, non-commercial, with attribution.

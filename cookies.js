@@ -6,8 +6,10 @@
 	if (window.__quietBlockerCookies) return;
 	window.__quietBlockerCookies = true;
 
-	// root: the pop-up's container (also hidden in hide.css). reject: its "Reject" buttons, best first.
-	// shadow: the buttons live inside the container's shadow root.
+	// root: the pop-up's container (also hidden in cookies.css). reject: its "Reject" buttons, best first.
+	// steps: buttons to click one after another (open the settings, then "Reject"), for pop-ups with no
+	//   "Reject" on the first screen. shadow: the buttons live inside the container's shadow root.
+	// Pop-ups that answer "Reject" with "pay or accept" (wp.pl, for example) are deliberately not listed.
 	const CMPS = [
 		{ root: "#onetrust-consent-sdk", reject: ["#onetrust-reject-all-handler", ".ot-pc-refuse-all-handler"] },
 		{
@@ -24,6 +26,10 @@
 		{ root: "#cmplz-cookiebanner-container", reject: [".cmplz-deny"] },
 		{ root: "#cookie-law-info-bar", reject: ["#cookie_action_close_header_reject"] },
 		{ root: ".cc-window.cc-banner, .cc-window.cc-floating", reject: [".cc-deny"] },
+		// Ringier Axel Springer (onet.pl, businessinsider.com.pl, …): "Ustawienia zaawansowane" → "Nie wyrażam zgody"
+		{ root: ".cmp-app_gdpr", steps: [".cmp-intro_rejectAll", ".cmp-details_rejectAll"] },
+		// Interia: "Ustawienia prywatności" → "Nie wyrażam zgody"
+		{ root: "form.rodo-popup", steps: ["button.rodo-popup-settings", "button.rodo-popup-reject"] },
 	];
 
 	// Sourcepoint shows its pop-up in an iframe (this script runs inside it too); its buttons have their own classes.
@@ -106,10 +112,11 @@
 	);
 
 	const BUTTONS = 'button, a, [role="button"], input[type="button"], input[type="submit"]';
-	const MAX_CLICKS = 3; // never loop on a pop-up that keeps reappearing
+	const MAX_CLICKS = 4; // never loop on a pop-up that keeps reappearing
 	const WATCH_MS = 30000; // pop-ups that show up later than this are left alone
 
 	const clicked = new WeakSet();
+	const stepIndex = new Map(); // CMP -> next step to click
 	let clicks = 0;
 
 	function label(el) {
@@ -146,6 +153,14 @@
 			const root = document.querySelector(cmp.root);
 			if (!root) continue;
 			found = true;
+			if (cmp.steps) {
+				const i = stepIndex.get(cmp) || 0;
+				if (i < cmp.steps.length && click(document.querySelector(cmp.steps[i]))) {
+					stepIndex.set(cmp, i + 1);
+					return;
+				}
+				continue;
+			}
 			const scope = cmp.shadow ? root.shadowRoot : root;
 			if (!scope) continue;
 			for (const selector of cmp.reject) {
@@ -174,11 +189,17 @@
 		timer = setTimeout(() => {
 			timer = 0;
 			run();
-		}, 250);
+		}, 400);
 	}
 
-	const observer = new MutationObserver(schedule);
-	observer.observe(document.documentElement, { childList: true, subtree: true });
-	setTimeout(() => observer.disconnect(), WATCH_MS);
-	schedule();
+	// Start once the page has loaded: pop-up buttons exist in the HTML before the site's script makes them
+	// work, and a click that comes too early is lost.
+	function start() {
+		const observer = new MutationObserver(schedule);
+		observer.observe(document.documentElement, { childList: true, subtree: true });
+		setTimeout(() => observer.disconnect(), WATCH_MS);
+		schedule();
+	}
+	if (document.readyState === "complete") start();
+	else window.addEventListener("load", start, { once: true });
 })();

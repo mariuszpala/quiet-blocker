@@ -1,0 +1,126 @@
+/* Polskie Filtry RODO-Ciasteczkowe 2026.10.30.0, converted by scripts/build-filters.mjs. Source and license: LICENSE.txt in this folder. */
+#_popup.cookies{display:none!important}
+#ciacho_bar:not(body, html){display:none!important}
+#ciacho_inf:not(body, html){display:none!important}
+#ciasteczka-komunikat:not(body, html){display:none!important}
+#Ciasteczka:not(body, html){display:none!important}
+#ciasteczka_info:not(body, html){display:none!important}
+#ciasteczka_tresc:not(body, html){display:none!important}
+#ciasteczkaInfo:not(body, html){display:none!important}
+#Ciastka:not(body, html){display:none!important}
+#ciastko_alert:not(body, html){display:none!important}
+#cooinfo:not(body, html){display:none!important}
+#cooki:not(body, html){display:none!important}
+#cookies-show-button{display:none!important}
+#cookies-wiadomosc-content:not(body, html){display:none!important}
+#cooPInfo:not(body, html){display:none!important}
+#cu_bar:not(body, html){display:none!important}
+#divCiacho:not(body, html){display:none!important}
+#hideMe:not(body, html){display:none!important}
+#infoCiasteczek:not(body, html){display:none!important}
+#infociasteczka:not(body, html){display:none!important}
+#infoprywatnosciciastka:not(body, html){display:none!important}
+#Informacja_o_ciasteczkach:not(body, html){display:none!important}
+#jpresta-rgpd-container{display:none!important}
+#komunikat-cookies:not(body, html){display:none!important}
+#kontenernacookie:not(body, html){display:none!important}
+#korzystanieZCiateczek:not(body, html){display:none!important}
+#kuki:not(body, html){display:none!important}
+#leclerc_cookie_alert:not(body, html){display:none!important}
+#manageCookies.manage_cookies{display:none!important}
+#openCookiesModal.open-modal-link{display:none!important}
+#pasek_cookie:not(body, html){display:none!important}
+#policy-box:not(body, html){display:none!important}
+#politosci:not(body, html){display:none!important}
+#polityka-ciastek:not(body, html){display:none!important}
+#polityka:not(body, html){display:none!important}
+#polityka_ciastek:not(body, html){display:none!important}
+#polityka_cookies_overlay:not(body, html){display:none!important}
+#polityka_prywatnosci:not(body, html){display:none!important}
+#politykaCookie:not(body, html){display:none!important}
+#politykaCookieWrapper:not(body, html){display:none!important}
+#politykarodo:not(body, html){display:none!important}
+#Qookie:not(body, html){display:none!important}
+#rodo-layer:not(body, html){display:none!important}
+#rodo_all:not(body, html){display:none!important}
+#rodoinfo:not(body, html, span){display:none!important}
+#rodoregulamin:not(body, html){display:none!important}
+#stopka-polityka.stopka-polityka{display:none!important}
+#user_info_form:has([aria-controls="user_consentBox"]){display:none!important}
+#user_infoBox:has([aria-controls="user_consentBox"]){display:none!important}
+#wrapper .rodo{display:none!important}
+#wymog_uee:not(body, html){display:none!important}
+#ZATAKIEUSTAWYPOWINNIZAMYKAC:not(body, html){display:none!important}
+#zgoda.sekcja-ciasteczka:not(body, html){display:none!important}
+.ciachbtm-wrap-container:not(body, html){display:none!important}
+.ciasteczka_komunikat:not(body, html){display:none!important}
+.ciasteczko:not(body, html){display:none!important}
+.configMessagesRegulations-js:has(.closeCookieBtn){display:none!important}
+.cookieForm:not(body, html){display:none!important}
+.cookskom:not(body, html){display:none!important}
+.czgoda:not(body, html){display:none!important}
+.DolnaInformacjaCookie{display:none!important}
+.ek-bar:not(body, html){display:none!important}
+.kukiez:not(body, html){display:none!important}
+.messi:not(body, html){display:none!important}
+.plikicookies:not(body, html){display:none!important}
+.polityka_ciastek:not(body, html){display:none!important}
+.polityka_prywatnosciWrapper{display:none!important}
+.politykaprywatnosci:not(body, html){display:none!important}
+.polo-cookie-box:not(body, html){display:none!important}
+.rodopolicy:not(body, html){display:none!important}
+.skryptdocookies:not(body, html){display:none!important}
+.slabowidzacyCookie{display:none!important}
+.user_infoBox_overlay{display:none!important}
+.ustawaCookie:not(body, html){display:none!important}
+.wordpress-gdpr-popup:not(body, html){display:none!important}
+.zgoda_na_przetwarzanie:not(body, html){display:none!important}
+[class^="kom_polityka_prywatnosci"]:not(body, html){display:none!important}
+[id*="ciasteczka_alert"]:not(body, html){display:none!important}
+[id*="coockie"]:not(body, html, [class*="button"]){display:none!important}
+[id^="polityka-prywatnosci"]:not(article, body, html){display:none!important}
+[id^="PolitykaPrywatnosci"]:not(body, html){display:none!important}
+a[data-cc="c-settings"]{display:none!important}
+body > #_rodo{display:none!important}
+body > .plikicookies{display:none!important}
+body > script[src*="cukiernia"] ~ div#cukiernia{display:none!important}
+body:not(.fancybox-lock) #cookieBackdrop{display:none!important}
+body:not(.fancybox-lock) .cookify{display:none!important}
+button[onclick="Didomi.preferences.show()"]{display:none!important}
+ciasteczka:not(body, html){display:none!important}
+cookidiv:not(body, html){display:none!important}
+div#belkaRodo{display:none!important}
+div#ciastkowy{display:none!important}
+div#InfoCookieTlo{display:none!important}
+div#informacjaOCiasteczkachBs{display:none!important}
+div#shark-cookie.shark-cookie{display:none!important}
+div#ustawa-cookie{display:none!important}
+div#wezcookie{display:none!important}
+div.boxzilla-polityka-prywatnosci{display:none!important}
+div.ciasteczkowy{display:none!important}
+div.config-messages-PopupCookies{display:none!important}
+div.cookie-message-opener{display:none!important}
+div.cookie-message-opener ~ .mess-bg{display:none!important}
+div.cookie-message-opener-ui{display:none!important}
+div.cookie-message-opener-ui ~ .mess-bg{display:none!important}
+div.polityka-prywatnosci{display:none!important}
+div[class*=" "][data-cookie-path="/"][style]{display:none!important}
+div[class*="configMessagesCookiesMessage" i][class*="footer" i]{display:none!important}
+div[class*="configMessagesCookiesMessage" i][class*="header" i]{display:none!important}
+div[style*="background:url(images/cookies_tlo.png)"]{display:none!important}
+div[style*="url(layout/cookies.png)"]{display:none!important}
+footer ~ .rodo{display:none!important}
+html:not(.show--consent, .show-consent) body:not(.show--consent, .show-consent) .cookie-settings{display:none!important}
+html:not(.show--consent, .show-consent) body:not(.show--consent, .show-consent) button[data-cc="show-preferencesModal"]{display:none!important}
+html:not(.show--consent, .show-consent) body:not(.show--consent, .show-consent) div[id*="cc-"]:is(#cc-main, #cc--main){display:none!important}
+html:not([style*="overflow"][style*="hidden"]) .cs-cookie-bar-container{display:none!important}
+#ba_eu_cookie_law:not(form){display:none!important}
+#acceptCookie:not(button){display:none!important}
+#cookieBanner:not(.cb-show){display:none!important}
+#gdpr_consent:not([class*="form"], [class*="module"]){display:none!important}
+.cky-btn-revisit-wrapper{display:none!important}
+.eu-cookie-bar-notification ~ .toggle-panel-overlay{display:none!important}
+.manage-consent-button{display:none!important}
+body.cky-cookie-visible::before{display:none!important}
+body:not(.cmplz-noscroll) :is(#cmplz-cookiebanner-container, #cmplz-manage-consent){display:none!important}
+body:not(.sf-lockscroll) .sf-consent{display:none!important}

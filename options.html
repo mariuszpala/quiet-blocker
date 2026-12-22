@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html>
+<head>
+	<meta charset="utf-8">
+	<title data-i18n="optTitle">Quiet Blocker settings</title>
+	<style>
+		:root { --blue: #1877f2; --muted: #5b6478; --line: #e6e9f0; }
+		body { margin: 0; background: #f6f8fc; font: 15px/1.5 system-ui, sans-serif; color: #1c2333; }
+		main { max-width: 680px; margin: 0 auto; padding: 36px 24px 60px; }
+		header { display: flex; align-items: center; gap: 12px; margin-bottom: 28px; }
+		header img { width: 36px; height: 36px; }
+		h1 { margin: 0; font-size: 24px; }
+		h2 { margin: 0 0 4px; font-size: 13px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); }
+		section { margin-bottom: 30px; }
+		.card { background: #fff; border: 1px solid var(--line); border-radius: 12px; margin-top: 10px; }
+		.row { display: flex; gap: 16px; align-items: center; padding: 16px 18px; border-top: 1px solid var(--line); }
+		.row:first-child { border-top: 0; }
+		.row .text { flex: 1; }
+		.row b { display: block; font-weight: 600; }
+		.row small, .help { color: var(--muted); font-size: 13px; }
+		.switch { position: relative; width: 42px; height: 24px; flex: none; }
+		.switch input { opacity: 0; width: 0; height: 0; }
+		.switch span { position: absolute; inset: 0; border-radius: 12px; background: #c4cad6; cursor: pointer; transition: background 0.15s; }
+		.switch span::before { content: ""; position: absolute; left: 3px; top: 3px; width: 18px; height: 18px; border-radius: 50%; background: #fff; transition: transform 0.15s; }
+		.switch input:checked + span { background: var(--blue); }
+		.switch input:checked + span::before { transform: translateX(18px); }
+		.switch input:focus-visible + span { outline: 2px solid var(--blue); outline-offset: 2px; }
+		button { padding: 7px 14px; border-radius: 6px; border: 1px solid var(--line); background: #fff; font: inherit; font-size: 13px; cursor: pointer; color: var(--blue); }
+		button:hover { background: #f0f5ff; }
+		#cert-status { display: block; margin-top: 2px; }
+		#disabled-empty { padding: 16px 18px; color: var(--muted); font-size: 14px; }
+		a { color: var(--blue); }
+		ul { margin: 10px 0 0; padding: 0; list-style: none; }
+		#lists li { padding: 12px 18px; border-top: 1px solid var(--line); font-size: 14px; }
+		#lists li:first-child { border-top: 0; }
+	</style>
+</head>
+<body>
+	<main>
+		<header><img src="icons/icon48.png" alt=""><h1 data-i18n="optTitle"></h1></header>
+
+		<section>
+			<h2 data-i18n="optProtection"></h2>
+			<div class="card">
+				<label class="row">
+					<span class="text"><b data-i18n="optAds"></b><small data-i18n="optAdsHelp"></small></span>
+					<span class="switch"><input type="checkbox" data-setting="ads"><span></span></span>
+				</label>
+				<label class="row">
+					<span class="text"><b data-i18n="optCookies"></b><small data-i18n="optCookiesHelp"></small></span>
+					<span class="switch"><input type="checkbox" data-setting="cookies"><span></span></span>
+				</label>
+				<div class="row">
+					<label class="text" for="scam"><b data-i18n="optScam"></b><small data-i18n="optScamHelp"></small>
+						<small id="cert-status"></small></label>
+					<button id="update" data-i18n="optUpdateNow"></button>
+					<span class="switch"><input type="checkbox" id="scam" data-setting="scam"><span></span></span>
+				</div>
+				<label class="row">
+					<span class="text"><b data-i18n="optBadge"></b><small data-i18n="optBadgeHelp"></small></span>
+					<span class="switch"><input type="checkbox" data-setting="badge"><span></span></span>
+				</label>
+			</div>
+		</section>
+
+		<section>
+			<h2 data-i18n="optDisabled"></h2>
+			<div class="help" data-i18n="optDisabledHelp"></div>
+			<div class="card">
+				<ul id="disabled"></ul>
+				<div id="disabled-empty" data-i18n="optDisabledEmpty" hidden></div>
+			</div>
+		</section>
+
+		<section>
+			<h2 data-i18n="optLists"></h2>
+			<div class="help" data-i18n="optListsHelp"></div>
+			<div class="card"><ul id="lists"></ul></div>
+		</section>
+
+		<section>
+			<h2 data-i18n="optPrivacy"></h2>
+			<div class="help"><span data-i18n="optPrivacyText"></span>
+				<a href="https://github.com/mariuszpala/quiet-blocker/blob/main/PRIVACY.md" target="_blank" rel="noopener" data-i18n="optPrivacy"></a></div>
+		</section>
+	</main>
+	<script src="i18n.js"></script>
+	<script src="options.js"></script>
+</body>
+</html>

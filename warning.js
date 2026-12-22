@@ -7,7 +7,7 @@ try {
 } catch (e) {}
 
 const continueButton = document.getElementById("continue");
-document.getElementById("host").textContent = url ? url.hostname : "This site";
+document.getElementById("host").textContent = url ? url.hostname : t("warnUnknownHost");
 if (!url) continueButton.hidden = true;
 
 document.getElementById("back").addEventListener("click", async () => {

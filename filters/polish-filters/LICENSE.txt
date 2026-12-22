@@ -1,0 +1,8 @@
+Oficjalne Polskie Filtry, version 2026120502
+
+Source: https://raw.githubusercontent.com/MajkiIT/polish-ads-filter/master/polish-adblock-filters/adblock.txt
+Authors: Certyficate IT, Filters Heroes and the Polish Filters contributors
+(https://github.com/MajkiIT/polish-ads-filter)
+License: CC BY-NC-SA 4.0 (https://creativecommons.org/licenses/by-nc-sa/4.0/).
+The files in this folder are converted from that list by scripts/build-filters.mjs
+and are distributed under the same terms: free of charge, non-commercial, with attribution.
